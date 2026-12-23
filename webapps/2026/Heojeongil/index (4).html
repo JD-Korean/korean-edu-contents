@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>한국어 한 걸음</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-height:100vh; margin:0; padding:24px; display:grid; place-items:center; background:#f3f1df; color:#292b20; font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+    .page { position:relative; width:min(100%,820px); min-height:min(82vh,680px); padding:64px 32px 78px; overflow:hidden; border:1px solid #d8d5ba; border-radius:26px; background:#fffef8; box-shadow:0 18px 50px rgba(58,60,38,.12); text-align:center; }
+    .top-band { position:absolute; inset:0 0 auto; height:16px; background:#a9a858; }
+    .eyebrow { margin:0 0 18px; color:#74753e; font-size:16px; font-weight:700; letter-spacing:.12em; }
+    .greeting { display:inline-block; padding:10px 18px 16px; border:0; border-bottom:5px solid #a9a858; border-radius:4px; background:transparent; color:#292b20; font:inherit; font-size:clamp(48px,11vw,82px); font-weight:800; line-height:1.25; letter-spacing:-.06em; cursor:pointer; transition:color 160ms ease,transform 160ms ease; }
+    .greeting:hover { color:#74753e; transform:translateY(-3px); }
+    .greeting:focus-visible,button:focus-visible { outline:3px solid #74753e; outline-offset:5px; }
+    .hint { margin:24px 0 0; color:#4b4c3d; font-size:18px; }
+    .menu-title,.screen-title { margin:0; color:#292b20; font-size:clamp(32px,7vw,48px); line-height:1.3; }
+    .menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:32px 0 24px; padding:0; list-style:none; text-align:left; }
+    .menu-card { min-height:150px; padding:22px; border:1px solid #d8d5ba; border-top:6px solid #a9a858; border-radius:16px; background:#f8f7ed; word-break:keep-all; }
+    .menu-card h2 { margin:0 0 10px; color:#5e6034; font-size:clamp(21px,3vw,26px); line-height:1.4; }
+    .menu-card p { margin:0 0 16px; color:#3f4035; font-size:17px; line-height:1.6; }
+    .menu-card .quiz-start { margin-top:4px; }
+    .menu-actions { margin-top:24px; }
+    .back-button,.action-button { min-height:48px; padding:10px 22px; border:1px solid #85864b; border-radius:12px; background:#fffef8; color:#46472e; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+    .back-button:hover,.action-button:hover { background:#f3f1df; }
+    .action-button { background:#a9a858; border-color:#85864b; color:#fffef8; }
+    .action-button:hover { background:#85864b; }
+    .quiz-count { margin:12px 0 18px; color:#74753e; font-size:17px; font-weight:700; }
+    .question-box { margin:0 auto 24px; padding:28px 22px; border:1px solid #d8d5ba; border-radius:18px; background:#f8f7ed; color:#292b20; font-size:clamp(22px,4vw,30px); font-weight:700; line-height:1.55; word-break:keep-all; }
+    .word-picture { width:min(100%,420px); margin:0 auto 24px; padding:14px; border:1px solid #d8d5ba; border-radius:18px; background:#f8f7ed; }
+    .word-picture svg { display:block; width:100%; height:auto; max-height:260px; }
+    .word-picture[hidden] { display:none; }
+    .answer-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+    .answer-button { min-width:100px; min-height:58px; padding:10px 18px; border:1px solid #85864b; border-radius:14px; background:#a9a858; color:#fffef8; font:inherit; font-size:20px; font-weight:700; cursor:pointer; }
+    .answer-button:hover { background:#85864b; }
+    .explanation { margin:24px 0 0; padding:18px; border:1px solid #d8d5ba; border-radius:14px; background:#f8f7ed; color:#3f4035; text-align:left; line-height:1.7; word-break:keep-all; }
+    .explanation strong { display:block; margin-bottom:6px; color:#5e6034; font-size:19px; }
+    .result-title { margin:12px 0; color:#74753e; font-size:clamp(34px,8vw,56px); }
+    .result-copy { margin:0; font-size:19px; }
+    .dialogue-scene { margin:20px auto 22px; padding:20px; border:1px solid #d8d5ba; border-radius:18px; background:#f8f7ed; text-align:left; }
+    .scene-label { margin:0 0 14px; color:#74753e; font-size:19px; font-weight:700; line-height:1.5; }
+    .talk-line { display:flex; align-items:flex-start; gap:10px; margin:10px 0; }
+    .talk-line.right { flex-direction:row-reverse; }
+    .avatar { flex:0 0 40px; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:#e7e5cf; font-size:23px; }
+    .bubble { max-width:85%; padding:12px 16px; border:1px solid #d8d5ba; border-radius:16px; background:#fffef8; line-height:1.55; word-break:keep-all; }
+    .talk-line.right .bubble { background:#efefdb; }
+    .blank-bubble { color:#74753e; font-weight:800; letter-spacing:.1em; }
+    footer { position:absolute; right:16px; bottom:18px; left:16px; color:#67685a; font-size:13px; }
+    @media(max-width:560px) { body{padding:14px;} .page{min-height:78vh;padding:46px 18px 74px;} .menu-grid{grid-template-columns:1fr;gap:12px;margin-top:24px;} .menu-card{min-height:0;padding:18px;} .menu-card p{font-size:16px;} .answer-buttons{gap:10px;} .answer-button{flex:1 1 calc(50% - 10px);} .dialogue-scene{padding:14px;} }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-band" aria-hidden="true"></div>
+    <section id="start-page" aria-label="시작 화면">
+      <p class="eyebrow">한국어 말하기</p>
+      <button class="greeting" id="greeting-button" type="button" aria-label="한국어 한 걸음, 학습 메뉴 열기">한국어 한 걸음</button>
+      <p class="hint">글자를 눌러 시작해 보세요.</p>
+    </section>
+    <section id="menu-page" aria-labelledby="menu-title" hidden>
+      <p class="eyebrow">한국어 말하기</p><h1 class="menu-title" id="menu-title" tabindex="-1">학습 메뉴</h1>
+      <ul class="menu-grid">
+        <li class="menu-card"><h2>ox 퀴즈</h2><p>한국의 문화와 언어를 배워봐요</p><button class="action-button quiz-start" id="quiz-start-button" type="button">문제 풀기</button></li>
+        <li class="menu-card"><h2>빈칸 채우기</h2><p>빈칸에 들어갈 단어를 선택하세요.</p><button class="action-button quiz-start" id="blank-start-button" type="button">문제 풀기</button></li>
+        <li class="menu-card"><h2>단어 맞추기</h2><p>그림을 보고 단어를 맞추어 보세요.</p><button class="action-button quiz-start" id="word-start-button" type="button">문제 풀기</button></li>
+        <li class="menu-card"><h2>말풍선 채우기</h2><p>말풍선을 직접 채워보세요.</p><button class="action-button quiz-start" id="dialogue-start-button" type="button">문제 풀기</button></li>
+      </ul>
+      <div class="menu-actions"><button class="back-button" id="back-button" type="button">처음 화면으로 돌아가기</button></div>
+    </section>
+    <section id="quiz-page" aria-labelledby="quiz-title" hidden>
+      <p class="eyebrow" id="quiz-eyebrow">한국어 OX 퀴즈</p>
+      <h1 class="screen-title" id="quiz-title" tabindex="-1">문제를 읽고 답을 골라 보세요</h1>
+      <p class="quiz-count" id="quiz-count"></p>
+      <div class="dialogue-scene" id="dialogue-scene" hidden></div>
+      <div class="word-picture" id="word-picture" hidden></div>
+      <p class="question-box" id="question-text"></p>
+      <div class="answer-buttons" id="answer-buttons"></div><div id="feedback-area" aria-live="polite"></div>
+    </section>
+    <section id="result-page" aria-labelledby="result-title" hidden>
+      <p class="eyebrow" id="result-eyebrow">한국어 퀴즈</p><h1 class="result-title" id="result-title" tabindex="-1">축하합니다!</h1>
+      <p class="result-copy" id="result-copy">10문제를 모두 맞혔어요.</p>
+      <div class="menu-actions"><button class="back-button" id="result-home-button" type="button">처음으로 돌아가기</button></div>
+    </section>
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+  <script>
+    const oxQuestions = [
+      {text:'한국의 수도는 서울이에요.',answer:'O',explanation:'서울은 대한민국의 수도예요.'},
+      {text:'한국어는 한글로 쓸 수 있어요.',answer:'O',explanation:'한글은 한국어를 적는 문자예요.'},
+      {text:'한국에서는 보통 이름 뒤에 씨를 붙여 공손하게 부를 수 있어요.',answer:'O',explanation:'이름 뒤에 ‘씨’를 붙이면 상대방을 공손하게 부르는 표현이 돼요.'},
+      {text:'안녕하세요는 처음 만났을 때 하는 인사예요.',answer:'O',explanation:'‘안녕하세요’는 만났을 때 사용하는 공손한 인사말이에요.'},
+      {text:'감사합니다는 고마움을 표현하는 말이에요.',answer:'O',explanation:'‘감사합니다’는 감사한 마음을 전하는 공손한 표현이에요.'},
+      {text:'한국의 화폐 단위는 엔이에요.',answer:'X',explanation:'한국의 화폐 단위는 원이에요. 엔은 일본의 화폐 단위예요.'},
+      {text:'한국어는 한글이 아니라 알파벳으로만 써요.',answer:'X',explanation:'한국어는 한글로 쓸 수 있어요. 알파벳으로만 쓰는 것은 아니에요.'},
+      {text:'“저는 학생이에요”는 자기소개에 쓸 수 없는 문장이에요.',answer:'X',explanation:'‘저는 학생이에요’는 자신의 신분을 말하는 자기소개 문장이에요.'},
+      {text:'한국어에서 “네”는 보통 부정의 대답으로 사용해요.',answer:'X',explanation:'‘네’는 보통 긍정이나 동의의 뜻으로 사용하고, 부정의 대답에는 ‘아니요’를 써요.'},
+      {text:'“안녕히 가세요”는 떠나는 사람에게 하는 인사가 아니에요.',answer:'X',explanation:'남아 있는 사람이 떠나는 사람에게 “안녕히 가세요”라고 인사해요.'}
+    ];
+    const blankQuestionBank = [
+      {sentence:'요즘 일이 많아서 주말에도 회사에 ________.',options:['출근해요','출발해요','도착해요','구경해요'],answer:'출근해요',explanation:'회사에 일하러 가는 것은 ‘출근하다’라고 해요.'},
+      {sentence:'비가 올 것 같으니까 우산을 ________ 가세요.',options:['가지고','만들고','받고','열고'],answer:'가지고',explanation:'물건을 소지해서 함께 이동할 때 ‘가지고 가다’라고 해요.'},
+      {sentence:'약속 시간에 늦지 않도록 조금 일찍 ________.',options:['출발하세요','도착하세요','소개하세요','연락하세요'],answer:'출발하세요',explanation:'목적지로 떠나는 것을 ‘출발하다’라고 해요.'},
+      {sentence:'친구가 아파서 오늘 모임에 못 온다고 ________했어요.',options:['연락','예약','주문','준비'],answer:'연락',explanation:'소식이나 정보를 전하는 것은 ‘연락하다’라고 해요.'},
+      {sentence:'이 식당은 인기가 많으니까 미리 자리를 ________하는 게 좋아요.',options:['예약','계산','구경','신청'],answer:'예약',explanation:'미리 자리를 정해 두는 것을 ‘예약하다’라고 해요.'},
+      {sentence:'한국 생활에 익숙해지려면 한국 사람들과 자주 ________하는 것이 좋아요.',options:['대화','도착','취소','계산'],answer:'대화',explanation:'서로 말을 주고받는 것을 ‘대화하다’라고 해요.'},
+      {sentence:'길을 잘 모르겠으면 지나가는 사람에게 ________ 보세요.',options:['물어','기다려','빌려','보내'],answer:'물어',explanation:'정보를 알고 싶을 때 ‘물어보다’를 사용해요. ‘물어보세요’는 공손한 부탁 표현이에요.'},
+      {sentence:'회의가 끝난 후에 중요한 내용을 다시 ________했어요.',options:['확인','이사','초대','출발'],answer:'확인',explanation:'내용이 맞는지 살펴보는 것을 ‘확인하다’라고 해요.'},
+      {sentence:'어제부터 열이 나서 병원에 ________을/를 받으러 갔어요.',options:['진료','관광','수리','연락'],answer:'진료',explanation:'의사가 환자의 상태를 살피고 치료하는 것을 ‘진료’라고 해요.'},
+      {sentence:'지하철에서 내릴 역을 지나치지 않도록 안내 방송을 잘 ________하세요.',options:['들으세요','만드세요','보내세요','빌리세요'],answer:'들으세요',explanation:'소리에 귀를 기울이는 것은 ‘듣다’예요. ‘잘 들으세요’라고 표현해요.'},
+      {sentence:'이 옷은 색깔이 마음에 들지만 크기가 작아서 다른 것으로 ________하고 싶어요.',options:['교환','초대','출근','설명'],answer:'교환',explanation:'산 물건을 다른 물건으로 바꾸는 것을 ‘교환하다’라고 해요.'},
+      {sentence:'한국어 실력을 높이기 위해 매일 신문 기사를 ________하고 있어요.',options:['읽기','예약','출발','계산'],answer:'읽기',explanation:'글자를 보고 내용을 이해하는 것을 ‘읽다’라고 해요. ‘읽기’는 읽는 활동을 나타내요.'},
+      {sentence:'날씨가 추워졌으니 외출할 때 따뜻한 옷을 ________ 입으세요.',options:['꼭','아직','먼저','갑자기'],answer:'꼭',explanation:'‘꼭’은 반드시 그렇게 하라는 뜻을 강조할 때 사용할 수 있어요.'},
+      {sentence:'버스가 늦게 와서 약속 장소에 조금 늦게 ________했어요.',options:['도착','출발','예약','참석'],answer:'도착',explanation:'목적지에 이르는 것은 ‘도착하다’라고 해요.'},
+      {sentence:'이번 주말에 시간이 있으면 같이 전시회를 ________ 갈까요?',options:['보러','봐서','보지만','보니까'],answer:'보러',explanation:'어떤 행동을 할 목적으로 이동할 때 ‘동사 어간 + 러/으러 가다’를 써요. 전시회를 보는 목적이므로 ‘보러 가다’가 맞아요.'},
+      {sentence:'한국어 수업에 빠지지 않으려고 매일 출석을 ________하고 있어요.',options:['확인','취소','교환','구경'],answer:'확인',explanation:'출석했는지 살펴보는 것은 ‘출석을 확인하다’라고 표현해요.'},
+      {sentence:'시험을 잘 보기 위해 어제 배운 내용을 다시 ________했어요.',options:['복습','예약','출근','소개'],answer:'복습',explanation:'이미 배운 내용을 다시 공부하는 것을 ‘복습하다’라고 해요.'},
+      {sentence:'버스에서 내릴 때는 미리 하차 ________을/를 눌러 주세요.',options:['벨','표','짐','장'],answer:'벨',explanation:'버스에서 내릴 정류장을 알리기 위해 누르는 장치는 ‘하차 벨’이에요.'},
+      {sentence:'수업 내용을 잘 이해하지 못해서 선생님께 다시 ________해 달라고 했어요.',options:['설명','출발','주문','예약'],answer:'설명',explanation:'내용이나 이유를 알기 쉽게 말해 주는 것을 ‘설명하다’라고 해요.'},
+      {sentence:'친구의 생일이라서 작은 선물을 ________ 준비했어요.',options:['미리','거의','전혀','아마'],answer:'미리',explanation:'어떤 일이 일어나기 전에 준비하는 것을 ‘미리’라고 표현해요.'}
+    ];
+    const wordQuestionBank = [
+      {word:'우산',image:'☂️',answer:'우산',options:['우산','지팡이','빗자루'],explanation:'비가 올 때 비를 맞지 않도록 쓰는 물건은 우산이에요.'},
+      {word:'자전거',image:'🚲',answer:'자전거',options:['오토바이','자전거','유모차'],explanation:'두 개의 바퀴와 페달이 있는 탈것은 자전거예요.'},
+      {word:'열쇠',image:'🔑',answer:'열쇠',options:['열쇠','숟가락','연필'],explanation:'문이나 자물쇠를 열고 잠글 때 사용하는 물건은 열쇠예요.'},
+      {word:'카메라',image:'📷',answer:'카메라',options:['전화기','텔레비전','카메라'],explanation:'사진을 찍을 때 사용하는 기계는 카메라예요.'},
+      {word:'기차',image:'🚆',answer:'기차',options:['버스','기차','택시'],explanation:'철길 위를 달리며 많은 사람을 태우는 교통수단은 기차예요.'},
+      {word:'장갑',image:'🧤',answer:'장갑',options:['양말','모자','장갑'],explanation:'추운 날 손을 따뜻하게 하려고 끼는 것은 장갑이에요.'},
+      {word:'시계',image:'⏰',answer:'시계',options:['시계','달력','거울'],explanation:'현재 시간을 확인하는 물건은 시계예요.'},
+      {word:'편지',image:'✉️',answer:'편지',options:['신문','편지','지도'],explanation:'글을 써서 다른 사람에게 보내는 것은 편지예요.'},
+      {word:'병원',image:'🏥',answer:'병원',options:['은행','약국','병원'],explanation:'아픈 사람이 진료와 치료를 받는 곳은 병원이에요.'},
+      {word:'빵',image:'🥖',answer:'빵',options:['빵','국수','떡'],explanation:'밀가루를 반죽해 굽거나 쪄서 만든 음식은 빵이에요.'},
+      {word:'청소기',image:'vacuum',answer:'청소기',options:['선풍기','청소기','세탁기'],explanation:'바닥의 먼지를 빨아들여 청소하는 기계는 청소기예요.'},
+      {word:'나침반',image:'🧭',answer:'나침반',options:['온도계','저울','나침반'],explanation:'동서남북 방향을 알려 주는 도구는 나침반이에요.'},
+      {word:'소화기',image:'🧯',answer:'소화기',options:['소화기','가습기','선풍기'],explanation:'불이 났을 때 불을 끄는 데 사용하는 도구는 소화기예요.'},
+      {word:'안경',image:'👓',answer:'안경',options:['마스크','안경','귀걸이'],explanation:'눈이 잘 보이도록 쓰거나 눈을 보호하기 위해 쓰는 것은 안경이에요.'},
+      {word:'우체통',image:'📮',answer:'우체통',options:['우체통','쓰레기통','옷장'],explanation:'보낼 편지를 넣는 상자는 우체통이에요.'},
+      {word:'약',image:'💊',answer:'약',options:['사탕','비타민 음료','약'],explanation:'아픈 곳을 낫게 하거나 증상을 줄이기 위해 먹는 것은 약이에요.'},
+      {word:'지도',image:'🗺️',answer:'지도',options:['메뉴판','지도','달력'],explanation:'지역이나 길의 위치를 그림으로 나타낸 것은 지도예요.'},
+      {word:'저울',image:'⚖️',answer:'저울',options:['저울','시계','온도계'],explanation:'물건의 무게를 재는 도구는 저울이에요.'},
+      {word:'세탁기',image:'washer',answer:'세탁기',options:['냉장고','세탁기','전자레인지'],explanation:'옷을 물과 세제로 빨아 주는 가전제품은 세탁기예요.'},
+      {word:'소파',image:'🛋️',answer:'소파',options:['침대','책상','소파'],explanation:'거실에서 여러 사람이 앉을 수 있는 푹신한 가구는 소파예요.'},
+      {word:'신호등',image:'🚦',answer:'신호등',options:['가로등','신호등','표지판'],explanation:'도로에서 자동차와 보행자의 통행을 안내하는 등은 신호등이에요.'}
+    ];
+    const dialogueQuestionBank = [
+      {scene:'학교에서 과제 제출 날짜를 물어요', question:'민수: 이번 과제는 언제까지 내야 해요?', answer:'금요일 수업 시작 전까지 내면 돼요.', options:['과제가 너무 어려운 것 같아요.','금요일 수업 시작 전까지 내면 돼요.','수업은 어디에서 해요?','과제 좀 대신 해 주면 안 돼요?'], explanation:'언제까지 내야 하는지 묻는 질문에는 제출 기한을 알려 주면 자연스러워요.'},
+      {scene:'식당에서 메뉴판을 부탁해요', question:'손님: 죄송한데, 메뉴판 좀 보여 주시겠어요?', answer:'네, 여기 메뉴판이요.', options:['죄송하지만 그 메뉴는 다 팔렸어요.','네, 여기 메뉴판이요.','주문한 음식을 취소해 드릴까요?','저희 식당은 곧 문을 닫아요.'], explanation:'메뉴판을 보여 달라는 부탁에 직원은 메뉴판을 건네며 응답할 수 있어요.'},
+      {scene:'기숙사 방문 규칙을 확인해요', question:'유나: 오늘 밤에 친구가 잠깐 방문해도 괜찮을까요?', answer:'방문 시간을 알려 주시고, 밤 10시 전에는 돌아가도록 해 주세요.', options:['방문 시간을 알려 주시고, 밤 10시 전에는 돌아가도록 해 주세요.','친구랑 같이 다른 곳으로 이사 가는 게 어때요?','기숙사 방을 바꿔 주실 수 있나요?','친구 선물을 사다 주실래요?'], explanation:'방문 가능 여부를 묻는 상황이므로 기숙사의 방문 규칙과 시간을 안내하는 답이 자연스러워요.'},
+      {scene:'약속에 늦는 친구와 통화해요', question:'수진: 미안해. 버스가 늦게 와서 약속 시간보다 늦을 것 같아.', answer:'괜찮아, 천천히 와. 나 카페에서 기다릴게.', options:['오늘 약속은 그냥 취소하자.','괜찮아, 천천히 와. 나 카페에서 기다릴게.','버스 몇 시에 온대?','나 먼저 집에 갈게.'], explanation:'친구가 늦는다고 사과했으니 괜찮다고 안심시키고 기다리겠다고 말하는 게 자연스러워요.'},
+      {scene:'도서관에서 책 반납 날짜를 물어요', question:'학생: 이 책을 오늘 빌리면 언제까지 반납해야 해요?', answer:'빌린 날부터 2주 안에 반납하면 돼요.', options:['도서관은 저녁 9시까지 열어요.','빌린 날부터 2주 안에 반납하면 돼요.','이 책은 서점에서 살 수 있어요.','죄송하지만 회원 가입은 안 돼요.'], explanation:'반납 날짜를 묻는 질문에는 대출 기간을 알려 주는 답이 알맞아요.'},
+      {scene:'수업에서 활동 순서를 다시 물어요', question:'학생: 죄송하지만, 방금 설명하신 부분을 다시 말씀해 주실 수 있을까요?', answer:'먼저 자료를 읽고, 그다음에 둘씩 의견을 나누면 돼요.', options:['숙제는 오늘 안 내도 돼요.','먼저 자료를 읽고, 그다음에 둘씩 의견을 나누면 돼요.','오늘 수업은 취소됐어요.','자료는 집에 가져가도 괜찮아요.'], explanation:'설명을 다시 요청했으므로 활동 순서를 다시 알려 주는 답이 적절해요.'},
+      {scene:'옷 가게에서 사이즈를 바꾸고 싶어요', question:'손님: 이 셔츠가 조금 작은데, 더 큰 사이즈로 바꿀 수 있을까요?', answer:'네, 영수증 보여 주시면 바꿔 드릴게요.', options:['영수증 없어도 환불해 드릴게요.','네, 영수증 보여 주시면 바꿔 드릴게요.','죄송하지만 큰 사이즈는 없어요.','가격을 조금 깎아 드릴게요.'], explanation:'사이즈 교환이 가능한지 묻는 손님에게 직원은 필요한 절차를 안내할 수 있어요.'},
+      {scene:'동아리 모임 장소와 시간을 물어요', question:'태훈: 이번 주 모임에 가고 싶은데, 어디로 몇 시까지 가면 돼?', answer:'학생회관 2층 세미나실로 오면 돼. 6시에 시작해.', options:['학생회관 2층 세미나실로 오면 돼. 6시에 시작해.','미안하지만 동아리에 들어올 수 없어.','준비물 좀 빌려줄 수 있어?','모임이 다음 주로 미뤄졌어.'], explanation:'장소와 시간을 물었으므로 모임 장소와 시작 시간을 함께 알려 주면 돼요.'},
+      {scene:'병원 접수 방법을 물어요', question:'환자: 오늘 처음 왔는데, 어디에서 접수하면 되나요?', answer:'먼저 이 신청서 쓰시고 신분증이랑 같이 접수 창구에 내 주세요.', options:['진료비부터 먼저 내 주세요.','먼저 이 신청서 쓰시고 신분증이랑 같이 접수 창구에 내 주세요.','병원은 길 건너편에 있어요.','오늘 진료는 여기까지입니다.'], explanation:'접수 장소와 방법을 묻는 상황이므로 신청서 작성과 제출 절차를 안내하는 답이 알맞아요.'},
+      {scene:'비 오는 날 여행 계획을 바꿔요', question:'민지: 토요일에 비가 온다는데, 야외 일정은 어떻게 할까?', answer:'비 오면 박물관 가는 건 어때? 실내라서 편하게 볼 수 있어.', options:['여행은 그냥 취소하는 게 어때?','비 오면 박물관 가는 건 어때? 실내라서 편하게 볼 수 있어.','박물관 오늘 문 닫는대.','비 와도 야외 활동 계속하자.'], explanation:'비가 오는 상황에서 할 수 있는 다른 활동을 제안하는 대화예요.'},
+      {scene:'카페에서 빨대를 부탁해요', question:'손님: 혹시 빨대도 하나 주실 수 있을까요?', answer:'네, 가져다드릴게요.', options:['죄송하지만 빨대가 다 떨어졌어요.','음료를 다시 주문해 주세요.','네, 가져다드릴게요.','카페 이용 시간이 끝났습니다.'], explanation:'빨대를 달라는 정중한 부탁에 직원은 가져다주겠다고 응답해요.'},
+      {scene:'부동산에서 월세를 물어요', question:'학생: 학교에서 가까운 방을 찾고 있는데, 월세가 어느 정도예요?', answer:'이 방은 월세가 45만 원이고 관리비는 따로예요.', options:['이 방은 다른 방보다 조금 넓어요.','이 방은 월세가 45만 원이고 관리비는 따로예요.','계약 기간은 1년으로 바꿀 수 있어요.','학교까지는 버스로 10분 정도 걸려요.'], explanation:'월세를 묻는 질문에는 월세와 관리비 정보를 알려 주는 것이 자연스러워요.'},
+      {scene:'발표 자료 인쇄를 부탁해요', question:'수아: 내일 발표 자료를 인쇄해야 하는데 프린터가 고장 났어.', answer:'내가 학교에 일찍 가니까 대신 출력해 줄까?', options:['자료는 이제 필요 없을 것 같아.','발표를 그냥 취소하는 게 어때?','내가 학교에 일찍 가니까 대신 출력해 줄까?','프린터는 어떻게 쓰는 거야?'], explanation:'친구가 곤란한 상황을 말했으므로 대신 출력해 주겠다고 제안하는 답이 어울려요.'},
+      {scene:'식당에서 계산할 곳을 물어요', question:'손님: 잘 먹었습니다. 여기서 계산하면 되나요?', answer:'네, 카운터에서 계산하시면 돼요.', options:['주문하신 음식은 다 나왔어요.','네, 카운터에서 계산하시면 돼요.','죄송하지만 현금으로만 결제돼요.','식사는 한 시간 안에 부탁드릴게요.'], explanation:'계산 장소를 묻는 질문에는 카운터에서 결제하면 된다고 알려 주면 돼요.'},
+      {scene:'하루 일과를 묻는 친구와 이야기해요', question:'수진: 리처드 씨는 무슨 일을 해요?', answer:'무역 회사에 다녀요. 저녁에는 한국어를 공부해요.', options:['무역 회사에 다녀요. 저녁에는 한국어를 공부해요.','오늘은 날씨가 정말 좋네요.','학생회관 2층으로 가면 돼요.','그 셔츠는 조금 작은 것 같아요.'], explanation:'직업과 하루 일과를 묻고 있으므로 다니는 회사와 저녁 일정으로 답하는 것이 자연스러워요.'},
+      {scene:'하루 일과와 수업 시간을 이야기해요', question:'수진: 한국어 수업은 몇 시부터 몇 시까지예요?', answer:'저녁 7시부터 9시까지예요.', options:['월요일부터 목요일까지 학교에 가요.','저녁 7시부터 9시까지예요.','친구들을 만나고 술을 마셔요.','아침 7시 반에 일어나요.'], explanation:'수업 시간을 물었으므로 시작 시간과 끝나는 시간을 말하면 돼요.'},
+      {scene:'어제 한 일을 친구에게 물어요', question:'정희: 어제 집에서 쉬었어요?', answer:'아니요, 친구를 만났어요. 같이 영화를 봤어요.', options:['네, 내일 학교에 갈 거예요.','아니요, 친구를 만났어요. 같이 영화를 봤어요.','저녁 7시부터 9시까지예요.','비가 오면 박물관에 가요.'], explanation:'어제 무엇을 했는지 묻는 질문에는 과거에 한 일을 말하는 답이 알맞아요.'}
+    ];
+
+    const startPage=document.getElementById('start-page'), menuPage=document.getElementById('menu-page'), quizPage=document.getElementById('quiz-page'), resultPage=document.getElementById('result-page');
+    const greetingButton=document.getElementById('greeting-button'), quizTitle=document.getElementById('quiz-title'), quizEyebrow=document.getElementById('quiz-eyebrow'), quizCount=document.getElementById('quiz-count'), questionText=document.getElementById('question-text'), wordPicture=document.getElementById('word-picture'), dialogueScene=document.getElementById('dialogue-scene'), answerButtons=document.getElementById('answer-buttons'), feedbackArea=document.getElementById('feedback-area'), resultEyebrow=document.getElementById('result-eyebrow'), resultCopy=document.getElementById('result-copy');
+    let currentMode='ox', currentQuestions=[], questionIndex=0, answered=false;
+    const pages={start:startPage,menu:menuPage,quiz:quizPage,result:resultPage};
+
+    function showPage(pageName){
+      Object.keys(pages).forEach(name=>pages[name].hidden=name!==pageName);
+      const heading=pages[pageName].querySelector('h1');
+      if(heading) heading.focus({preventScroll:true}); else if(pageName==='start') greetingButton.focus({preventScroll:true});
+      window.scrollTo({top:0,left:0,behavior:'instant'});
+    }
+    function shuffledSample(list,count){
+      const shuffled=list.slice();
+      for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+      return shuffled.slice(0,count);
+    }
+    function createBalancedQuiz(questionBank,count){
+      const selected=shuffledSample(questionBank,count), positions=[];
+      for(let i=0;i<count;i++) positions.push(i%4);
+      const answerPositions=shuffledSample(positions,count);
+      return selected.map((question,index)=>{
+        const options=question.options.filter(option=>option!==question.answer);
+        while(options.length<3){const extras=['가방','의자','책상','문','컵','모자','휴대전화','식탁','거울','냉장고'];const extra=extras.find(item=>item!==question.answer&&!options.includes(item));if(!extra)break;options.push(extra);}
+        options.splice(answerPositions[index],0,question.answer);
+        return {...question,options};
+      });
+    }
+    function startQuiz(mode){
+      currentMode=mode;
+      if(mode==='ox') currentQuestions=shuffledSample(oxQuestions,10);
+      else if(mode==='blank') currentQuestions=createBalancedQuiz(blankQuestionBank,10);
+      else if(mode==='word') currentQuestions=createBalancedQuiz(wordQuestionBank,10);
+      else currentQuestions=createBalancedQuiz(dialogueQuestionBank,10);
+      questionIndex=0; answered=false;
+      quizEyebrow.textContent={ox:'한국어 OX 퀴즈',blank:'빈칸 채우기',word:'단어 맞추기',dialogue:'말풍선 채우기'}[mode];
+      quizTitle.textContent=mode==='ox'?'문제를 읽고 답을 골라 보세요':mode==='blank'?'빈칸에 알맞은 답을 고르세요':mode==='word'?'그림에 맞는 단어를 고르세요':'대화 상황에 알맞은 말을 고르세요';
+      showPage('quiz'); renderQuestion();
+    }
+    function renderDialogue(question){
+      dialogueScene.hidden=false;
+      dialogueScene.innerHTML='';
+      const label=document.createElement('p');
+      label.className='scene-label';
+      label.textContent='상황: '+question.scene;
+      dialogueScene.appendChild(label);
+
+      const row=document.createElement('div');
+      row.className='talk-line';
+      const avatar=document.createElement('span');
+      avatar.className='avatar';
+      avatar.setAttribute('aria-hidden','true');
+      avatar.textContent='👤';
+      const prompt=document.createElement('div');
+      prompt.className='bubble';
+      prompt.textContent=question.question;
+      row.append(avatar,prompt);
+      dialogueScene.appendChild(row);
+
+      const blankRow=document.createElement('div');
+      blankRow.className='talk-line right';
+      const blankAvatar=document.createElement('span');
+      blankAvatar.className='avatar';
+      blankAvatar.setAttribute('aria-hidden','true');
+      blankAvatar.textContent='💬';
+      const blankBubble=document.createElement('div');
+      blankBubble.className='bubble blank-bubble';
+      blankBubble.textContent='[ 이 질문에 알맞게 대답해 보세요 ]';
+      blankRow.append(blankAvatar,blankBubble);
+      dialogueScene.appendChild(blankRow);
+    }
+    function renderQuestion(){
+      answered=false; const question=currentQuestions[questionIndex];
+      quizCount.textContent=(questionIndex+1)+' / '+currentQuestions.length+' 문제';
+      feedbackArea.innerHTML=''; answerButtons.innerHTML=''; dialogueScene.hidden=true; wordPicture.hidden=true; questionText.hidden=false;
+      if(currentMode==='dialogue'){
+        questionText.hidden=true; renderDialogue(question);
+      }else if(currentMode==='word'){
+        questionText.hidden=true; wordPicture.hidden=false;
+        if(question.image==='vacuum'){
+          wordPicture.innerHTML='<svg viewBox="0 0 420 240" role="img" aria-label="바닥을 청소하는 진공청소기 그림"><rect x="8" y="8" width="404" height="224" rx="22" fill="#fffef8"/><path d="M55 190h310" stroke="#d8d5ba" stroke-width="8" stroke-linecap="round"/><rect x="139" y="59" width="107" height="122" rx="32" fill="#a9a858" stroke="#74753e" stroke-width="6"/><rect x="157" y="77" width="71" height="49" rx="15" fill="#fffef8" stroke="#74753e" stroke-width="5"/><circle cx="163" cy="184" r="15" fill="#74753e"/><circle cx="223" cy="184" r="15" fill="#74753e"/><path d="M244 78c35-20 53-7 58 18l16 72" fill="none" stroke="#74753e" stroke-width="10" stroke-linecap="round"/><path d="M311 165l18 10-8 12-20-7z" fill="#a9a858" stroke="#74753e" stroke-width="4"/><path d="M164 58l-19-25M218 58l17-25" stroke="#74753e" stroke-width="6" stroke-linecap="round"/></svg>';
+        }else if(question.image==='washer'){
+          wordPicture.innerHTML='<svg viewBox="0 0 420 240" role="img" aria-label="앞면에 둥근 문이 있는 세탁기 그림"><rect x="8" y="8" width="404" height="224" rx="22" fill="#fffef8"/><rect x="125" y="30" width="170" height="185" rx="14" fill="#d9e6e3" stroke="#74753e" stroke-width="6"/><rect x="143" y="47" width="134" height="35" rx="7" fill="#fffef8" stroke="#a9a858" stroke-width="4"/><circle cx="161" cy="64" r="7" fill="#74753e"/><circle cx="183" cy="64" r="7" fill="#a9a858"/><circle cx="210" cy="145" r="54" fill="#fffef8" stroke="#74753e" stroke-width="7"/><circle cx="210" cy="145" r="38" fill="#b9d9d5" stroke="#a9a858" stroke-width="5"/><path d="M176 151c15-19 36 18 68-5" fill="none" stroke="#fffef8" stroke-width="8" stroke-linecap="round"/><path d="M149 202h122" stroke="#74753e" stroke-width="5" stroke-linecap="round"/></svg>';
+        }else{
+          wordPicture.innerHTML='<svg viewBox="0 0 420 240" role="img" aria-label="단어를 맞혀 보세요. 정답이 그림에 표시되어 있지 않습니다."><rect x="8" y="8" width="404" height="224" rx="22" fill="#fffef8"/><circle cx="210" cy="120" r="78" fill="#f3f1df"/><text x="210" y="145" text-anchor="middle" font-size="104" font-family="system-ui,sans-serif">'+question.image+'</text></svg>';
+        }
+      }else{
+        questionText.textContent=currentMode==='ox'?question.text:question.sentence.replace('______','＿＿＿＿');
+      }
+      const choices=currentMode==='ox'?['O','X']:question.options;
+      choices.forEach((choice,index)=>{
+        const button=document.createElement('button'); button.type='button'; button.className='answer-button'; button.textContent=choice; button.dataset.answer=choice;
+        button.setAttribute('aria-label','선택지 '+(index+1)+': '+choice); button.addEventListener('click',()=>answerQuestion(choice)); answerButtons.appendChild(button);
+      });
+    }
+    function answerQuestion(selectedAnswer){
+      if(answered)return; answered=true;
+      const question=currentQuestions[questionIndex], correct=selectedAnswer===question.answer; answerButtons.innerHTML='';
+      if(currentMode==='dialogue'){
+        const bubble=document.querySelector('#dialogue-scene .blank-bubble');
+        if(bubble) bubble.textContent=selectedAnswer;
+      }
+      const explanation=document.createElement('div'); explanation.className='explanation';
+      const heading=document.createElement('strong'); heading.textContent=correct?'정답이에요!':'아쉽지만 틀렸어요.';
+      const detail=document.createElement('span');
+      detail.textContent=(currentMode==='ox'?'정답은 '+question.answer+'예요.':'정답은 ‘'+question.answer+'’예요. ')+question.explanation;
+      explanation.append(heading,detail); feedbackArea.appendChild(explanation);
+      const actionWrap=document.createElement('div'); actionWrap.className='menu-actions';
+      const actionButton=document.createElement('button'); actionButton.type='button'; actionButton.className=correct?'action-button':'back-button';
+      if(correct){
+        actionButton.textContent='다음 문제'; actionButton.addEventListener('click',()=>{
+          questionIndex++;
+          if(questionIndex>=currentQuestions.length){resultEyebrow.textContent={ox:'한국어 OX 퀴즈',blank:'빈칸 채우기',word:'단어 맞추기',dialogue:'말풍선 채우기'}[currentMode];resultCopy.textContent='10문제를 모두 맞혔어요.';showPage('result');}
+          else{renderQuestion();window.scrollTo({top:0,left:0,behavior:'instant'});}
+        });
+      }else{actionButton.textContent='처음으로 돌아가기';actionButton.addEventListener('click',()=>showPage('start'));}
+      actionWrap.appendChild(actionButton);feedbackArea.appendChild(actionWrap);actionButton.focus({preventScroll:true});
+    }
+    document.getElementById('greeting-button').addEventListener('click',()=>showPage('menu'));
+    document.getElementById('back-button').addEventListener('click',()=>showPage('start'));
+    document.getElementById('quiz-start-button').addEventListener('click',()=>startQuiz('ox'));
+    document.getElementById('blank-start-button').addEventListener('click',()=>startQuiz('blank'));
+    document.getElementById('word-start-button').addEventListener('click',()=>startQuiz('word'));
+    document.getElementById('dialogue-start-button').addEventListener('click',()=>startQuiz('dialogue'));
+    document.getElementById('result-home-button').addEventListener('click',()=>showPage('start'));
+  </script>
+</body>
+</html>

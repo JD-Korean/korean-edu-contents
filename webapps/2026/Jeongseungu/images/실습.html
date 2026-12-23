@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>처음 만나는 한국어 | 저는 대학생이에요</title>
+  <style>
+    :root {
+      --teal: #168b87;
+      --teal-dark: #116d6a;
+      --teal-light: #eaf7f6;
+      --text: #243638;
+      --muted: #657779;
+      --background: #f5faf9;
+      --white: #ffffff;
+      --correct: #237548;
+      --correct-bg: #edf8f0;
+      --incorrect: #a13f3f;
+      --incorrect-bg: #fff1f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 20px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--background);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    .app {
+      width: min(100%, 620px);
+      padding: 36px 32px 22px;
+      border-radius: 24px;
+      background: var(--white);
+      box-shadow: 0 12px 36px rgba(32, 91, 88, 0.09);
+      text-align: center;
+    }
+
+    .app-name {
+      margin: 0 0 24px;
+      color: var(--teal-dark);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      line-height: 1.3;
+    }
+
+    .goal {
+      margin: 14px 0 24px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    .lesson-image {
+      display: block;
+      width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #f7fbfa;
+    }
+
+    .source {
+      margin: 9px 0 24px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    button {
+      min-height: 50px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--teal);
+      color: var(--white);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--teal-dark);
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #9bd8d4;
+      outline-offset: 3px;
+    }
+
+    .start-button,
+    .back-button {
+      width: 100%;
+      min-height: 56px;
+      font-size: 1.1rem;
+    }
+
+    .menu-screen {
+      width: min(100%, 760px);
+    }
+
+    .menu-screen h1,
+    .vocabulary-screen h1,
+    .grammar-screen h1,
+    .quiz-screen h1,
+    .introduction-screen h1 {
+      margin-bottom: 28px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .menu-card {
+      min-height: 150px;
+      padding: 22px;
+      border: 1px solid #d9eeec;
+      border-radius: 16px;
+      background: #fbfefe;
+    }
+
+    .menu-card h2 {
+      margin: 0 0 10px;
+      color: var(--teal-dark);
+      font-size: 1.2rem;
+    }
+
+    .menu-card p {
+      margin: 0;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .menu-card small {
+      display: block;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .study-button {
+      margin-top: 16px;
+    }
+
+    .speech-status {
+      margin: -10px 0 10px;
+      padding: 14px 16px;
+      border: 1px solid #d9eeec;
+      border-radius: 12px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 1rem;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .speech-note {
+      display: block;
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .vocabulary-screen {
+      width: min(100%, 900px);
+    }
+
+    .vocabulary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .country-card {
+      min-height: 176px;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d9eeec;
+      border-radius: 16px;
+      background: #fbfefe;
+    }
+
+    .country-card h2 {
+      margin: 0 0 12px;
+      color: var(--teal-dark);
+      font-size: 1.55rem;
+      line-height: 1.3;
+    }
+
+    .country-card p {
+      margin: 0;
+      color: var(--text);
+      font-size: 1.08rem;
+      line-height: 1.5;
+    }
+
+    .listen-button {
+      min-height: 42px;
+      margin-top: 14px;
+      padding: 9px 16px;
+      font-size: 0.95rem;
+    }
+
+    .grammar-screen {
+      width: min(100%, 680px);
+    }
+
+    .grammar-activity {
+      padding: 22px;
+      border: 1px solid #d9eeec;
+      border-radius: 16px;
+      background: #fbfefe;
+      text-align: left;
+    }
+
+    .grammar-activity + .grammar-activity {
+      margin-top: 22px;
+    }
+
+    .grammar-activity h2 {
+      margin: 0 0 16px;
+      color: var(--teal-dark);
+      font-size: 1.45rem;
+    }
+
+    .grammar-explanation {
+      margin: 0 0 20px;
+      color: var(--text);
+    }
+
+    .grammar-explanation p {
+      margin: 7px 0;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .word-choices {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .choice-button {
+      min-width: 132px;
+      background: #eaf7f6;
+      color: var(--teal-dark);
+      border: 2px solid transparent;
+      font-size: 1.1rem;
+    }
+
+    .choice-button:hover,
+    .answer-button:hover,
+    .secondary-button:hover {
+      background: #d9eeec;
+    }
+
+    .choice-button.selected,
+    .answer-button.selected {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 0 0 3px rgba(22, 139, 135, 0.15);
+    }
+
+    .check-button {
+      width: 100%;
+      min-height: 54px;
+      font-size: 1.08rem;
+    }
+
+    .grammar-result {
+      min-height: 56px;
+      margin: 16px 0 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .grammar-back-button {
+      margin-top: 24px;
+    }
+
+    .quiz-screen {
+      width: min(100%, 760px);
+    }
+
+    .quiz-question {
+      margin-bottom: 16px;
+      padding: 20px;
+      border: 1px solid #d9eeec;
+      border-radius: 16px;
+      background: #fbfefe;
+      text-align: left;
+    }
+
+    .quiz-question h2 {
+      margin: 0 0 14px;
+      color: var(--teal-dark);
+      font-size: 1.15rem;
+    }
+
+    .quiz-prompt {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .answer-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .answer-button {
+      min-width: 110px;
+      background: #eaf7f6;
+      color: var(--teal-dark);
+      border: 2px solid transparent;
+    }
+
+    .question-feedback {
+      display: none;
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .question-feedback.visible {
+      display: block;
+    }
+
+    .question-feedback.correct {
+      background: var(--correct-bg);
+      color: var(--correct);
+    }
+
+    .question-feedback.incorrect {
+      background: var(--incorrect-bg);
+      color: var(--incorrect);
+    }
+
+    .question-feedback.unanswered {
+      background: #f1f4f4;
+      color: var(--muted);
+    }
+
+    .quiz-score {
+      display: none;
+      margin: 20px 0 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .quiz-score.visible {
+      display: block;
+    }
+
+    .quiz-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+
+    .quiz-action-button {
+      width: 100%;
+    }
+
+    .secondary-button {
+      background: #eaf7f6;
+      color: var(--teal-dark);
+    }
+
+    .introduction-screen {
+      width: min(100%, 680px);
+    }
+
+    .intro-form {
+      padding: 22px;
+      border: 1px solid #d9eeec;
+      border-radius: 16px;
+      background: #fbfefe;
+      text-align: left;
+    }
+
+    .form-field {
+      margin-bottom: 20px;
+    }
+
+    .form-field label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--teal-dark);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .field-hint {
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 13px;
+      border: 1px solid #b9d9d6;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      outline: 3px solid #c9e9e6;
+      border-color: var(--teal);
+    }
+
+    .intro-message {
+      min-height: 28px;
+      margin: 0 0 12px;
+      color: var(--incorrect);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .intro-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .intro-actions button {
+      width: 100%;
+    }
+
+    .intro-result {
+      display: none;
+      margin: 20px 0 24px;
+      padding: 20px;
+      border: 1px solid #d9eeec;
+      border-radius: 14px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.9;
+      text-align: left;
+      white-space: pre-line;
+    }
+
+    .intro-result.visible {
+      display: block;
+    }
+
+    .intro-back-button {
+      margin-top: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    footer {
+      margin-top: 28px;
+      color: #879596;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px 12px;
+        align-items: flex-start;
+      }
+
+      .app {
+        padding: 28px 20px 20px;
+        border-radius: 20px;
+      }
+
+      .lesson-image {
+        max-height: 210px;
+      }
+
+      .menu-grid,
+      .vocabulary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .menu-card {
+        min-height: auto;
+      }
+
+      .country-card {
+        min-height: 160px;
+      }
+
+      .word-choices {
+        gap: 10px;
+      }
+
+      .choice-button {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .grammar-activity,
+      .quiz-question,
+      .intro-form {
+        padding: 18px;
+      }
+
+      .quiz-actions,
+      .intro-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="startScreen">
+    <p class="app-name">처음 만나는 한국어</p>
+
+    <h1>저는 대학생이에요</h1>
+    <p class="goal">나라와 직업을 말하고 짧은 자기소개를 할 수 있어요.</p>
+
+    <img
+      class="lesson-image"
+      src="images/lesson-14-15.png"
+      alt="한국어 교재 단원 이미지"
+    >
+
+    <p class="source">출처: 『세종학당 실용 한국어 1』, 누리세종학당</p>
+
+    <button class="start-button" id="startButton" type="button">
+      학습 시작하기
+    </button>
+
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+
+  <main class="app menu-screen" id="menuScreen" hidden>
+    <p class="app-name">처음 만나는 한국어</p>
+    <h1>학습 메뉴</h1>
+
+    <section class="menu-grid" aria-label="학습 메뉴">
+      <article class="menu-card">
+        <h2>국적 어휘</h2>
+        <p>나라 이름과 국적 표현을 배워요.</p>
+        <button class="study-button" id="vocabularyButton" type="button">학습하기</button>
+      </article>
+
+      <article class="menu-card">
+        <h2>문법 연습</h2>
+        <p>이에요/예요와 은/는을 연습해요.</p>
+        <button class="study-button" id="grammarButton" type="button">학습하기</button>
+      </article>
+
+      <article class="menu-card">
+        <h2>확인 퀴즈</h2>
+        <p>배운 내용을 확인해요.</p>
+        <button class="study-button" id="quizButton" type="button">풀어보기</button>
+      </article>
+
+      <article class="menu-card">
+        <h2>자기소개</h2>
+        <p>나를 소개하는 글을 만들어요.</p>
+        <button class="study-button" id="introductionButton" type="button">만들기</button>
+      </article>
+    </section>
+
+    <button class="back-button" id="startScreenButton" type="button">처음 화면으로 돌아가기</button>
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+
+  <main class="app vocabulary-screen" id="vocabularyScreen" hidden>
+    <p class="app-name">처음 만나는 한국어</p>
+    <h1>국적 어휘</h1>
+
+    <p class="speech-status" id="speechStatus" role="status" aria-live="polite">
+      소리 듣기 버튼을 누르면 읽을 문장이 여기에 표시돼요.
+    </p>
+    <small class="speech-note">교재 녹음이 아닌 기기의 합성 음성입니다.</small>
+
+    <section class="vocabulary-grid" aria-label="나라 이름과 국적 표현">
+      <article class="country-card"><h2>한국</h2><p>한국 사람이에요.</p><button class="listen-button" type="button" data-country="한국">소리 듣기</button></article>
+      <article class="country-card"><h2>중국</h2><p>중국 사람이에요.</p><button class="listen-button" type="button" data-country="중국">소리 듣기</button></article>
+      <article class="country-card"><h2>프랑스</h2><p>프랑스 사람이에요.</p><button class="listen-button" type="button" data-country="프랑스">소리 듣기</button></article>
+      <article class="country-card"><h2>브라질</h2><p>브라질 사람이에요.</p><button class="listen-button" type="button" data-country="브라질">소리 듣기</button></article>
+      <article class="country-card"><h2>미국</h2><p>미국 사람이에요.</p><button class="listen-button" type="button" data-country="미국">소리 듣기</button></article>
+      <article class="country-card"><h2>케냐</h2><p>케냐 사람이에요.</p><button class="listen-button" type="button" data-country="케냐">소리 듣기</button></article>
+      <article class="country-card"><h2>호주</h2><p>호주 사람이에요.</p><button class="listen-button" type="button" data-country="호주">소리 듣기</button></article>
+      <article class="country-card"><h2>베트남</h2><p>베트남 사람이에요.</p><button class="listen-button" type="button" data-country="베트남">소리 듣기</button></article>
+      <article class="country-card"><h2>이탈리아</h2><p>이탈리아 사람이에요.</p><button class="listen-button" type="button" data-country="이탈리아">소리 듣기</button></article>
+    </section>
+
+    <button class="back-button" id="menuScreenButton" type="button">학습 메뉴로 돌아가기</button>
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+
+  <main class="app grammar-screen" id="grammarScreen" hidden>
+    <p class="app-name">처음 만나는 한국어</p>
+    <h1>문법 연습</h1>
+
+    <section class="grammar-activity" aria-labelledby="이에요예요제목">
+      <h2 id="이에요예요제목">이에요 / 예요</h2>
+      <div class="grammar-explanation">
+        <p>받침이 있으면 '이에요': 학생이에요.</p>
+        <p>받침이 없으면 '예요': 의사예요.</p>
+      </div>
+      <div class="word-choices" role="group" aria-label="이에요 또는 예요 연습 단어 선택">
+        <button class="choice-button" id="studentChoice" type="button" aria-pressed="false">학생</button>
+        <button class="choice-button" id="doctorChoice" type="button" aria-pressed="false">의사</button>
+      </div>
+      <button class="check-button" id="checkSentenceButton" type="button">문장 확인</button>
+      <p class="grammar-result" id="grammarResult" role="status" aria-live="polite">단어를 선택해 보세요.</p>
+    </section>
+
+    <section class="grammar-activity" aria-labelledby="eunneunTitle">
+      <h2 id="eunneunTitle">은 / 는</h2>
+      <div class="grammar-explanation">
+        <p>이야기의 대상을 나타내요.</p>
+        <p>받침이 있으면 '은': 수진은</p>
+        <p>받침이 없으면 '는': 민수는</p>
+      </div>
+      <div class="word-choices" role="group" aria-label="은 또는 는 연습 이름 선택">
+        <button class="choice-button" id="sujinChoice" type="button" aria-pressed="false">수진</button>
+        <button class="choice-button" id="minsuChoice" type="button" aria-pressed="false">민수</button>
+      </div>
+      <button class="check-button" id="checkTopicButton" type="button">문장 확인</button>
+      <p class="grammar-result" id="topicResult" role="status" aria-live="polite">이름을 선택해 보세요.</p>
+    </section>
+
+    <button class="back-button grammar-back-button" id="grammarMenuButton" type="button">학습 메뉴로 돌아가기</button>
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+
+  <main class="app quiz-screen" id="quizScreen" hidden>
+    <p class="app-name">처음 만나는 한국어</p>
+    <h1>확인 퀴즈</h1>
+
+    <section class="quiz-question" data-question="1" data-answer="이에요">
+      <h2>문제 1</h2>
+      <p class="quiz-prompt">저는 학생____.</p>
+      <div class="answer-options" role="group" aria-label="문제 1 답 선택">
+        <button class="answer-button" type="button" data-value="이에요" aria-pressed="false">이에요</button>
+        <button class="answer-button" type="button" data-value="예요" aria-pressed="false">예요</button>
+      </div>
+      <p class="question-feedback" id="feedback1" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="quiz-question" data-question="2" data-answer="예요">
+      <h2>문제 2</h2>
+      <p class="quiz-prompt">저는 의사____.</p>
+      <div class="answer-options" role="group" aria-label="문제 2 답 선택">
+        <button class="answer-button" type="button" data-value="이에요" aria-pressed="false">이에요</button>
+        <button class="answer-button" type="button" data-value="예요" aria-pressed="false">예요</button>
+      </div>
+      <p class="question-feedback" id="feedback2" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="quiz-question" data-question="3" data-answer="은">
+      <h2>문제 3</h2>
+      <p class="quiz-prompt">수진____ 학생이에요.</p>
+      <div class="answer-options" role="group" aria-label="문제 3 답 선택">
+        <button class="answer-button" type="button" data-value="은" aria-pressed="false">은</button>
+        <button class="answer-button" type="button" data-value="는" aria-pressed="false">는</button>
+      </div>
+      <p class="question-feedback" id="feedback3" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="quiz-score" id="quizScore" role="status" aria-live="polite"></p>
+    <div class="quiz-actions">
+      <button class="quiz-action-button" id="gradeButton" type="button">채점하기</button>
+      <button class="quiz-action-button secondary-button" id="retryButton" type="button">다시 풀기</button>
+    </div>
+
+    <button class="back-button" id="quizMenuButton" type="button">학습 메뉴로 돌아가기</button>
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+
+  <main class="app introduction-screen" id="introductionScreen" hidden>
+    <p class="app-name">처음 만나는 한국어</p>
+    <h1>자기소개 만들기</h1>
+
+    <section class="intro-form" aria-label="자기소개 입력">
+      <div class="form-field">
+        <label for="nameInput">이름</label>
+        <p class="field-hint">한글 이름을 입력해 주세요. 연습용 이름을 써도 괜찮아요.</p>
+        <input
+          id="nameInput"
+          type="text"
+          placeholder="예: 민수"
+          autocomplete="off"
+          aria-describedby="introMessage"
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="countrySelect">나라</label>
+        <select id="countrySelect">
+          <option value="한국">한국</option>
+          <option value="중국">중국</option>
+          <option value="프랑스">프랑스</option>
+          <option value="브라질">브라질</option>
+          <option value="미국">미국</option>
+          <option value="케냐">케냐</option>
+          <option value="호주">호주</option>
+          <option value="베트남">베트남</option>
+          <option value="이탈리아">이탈리아</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="jobSelect">직업</label>
+        <select id="jobSelect">
+          <option value="학생">학생</option>
+          <option value="의사">의사</option>
+        </select>
+      </div>
+
+      <p class="intro-message" id="introMessage" role="status" aria-live="polite"></p>
+
+      <div class="intro-actions">
+        <button id="createIntroductionButton" type="button">자기소개 만들기</button>
+        <button class="secondary-button" id="resetIntroductionButton" type="button">초기화</button>
+      </div>
+
+      <div class="intro-result" id="introductionResult" role="status" aria-live="polite"></div>
+    </section>
+
+    <button class="back-button intro-back-button" id="introductionMenuButton" type="button" style="margin-top: 24px;">
+      학습 메뉴로 돌아가기
+    </button>
+    <footer>수업용으로 만든 학습 앱입니다.</footer>
+  </main>
+
+  <script>
+    const startScreen = document.getElementById("startScreen");
+    const menuScreen = document.getElementById("menuScreen");
+    const vocabularyScreen = document.getElementById("vocabularyScreen");
+    const grammarScreen = document.getElementById("grammarScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const introductionScreen = document.getElementById("introductionScreen");
+
+    const speechStatus = document.getElementById("speechStatus");
+    const studentChoice = document.getElementById("studentChoice");
+    const doctorChoice = document.getElementById("doctorChoice");
+    const grammarResult = document.getElementById("grammarResult");
+    const sujinChoice = document.getElementById("sujinChoice");
+    const minsuChoice = document.getElementById("minsuChoice");
+    const topicResult = document.getElementById("topicResult");
+
+    let speechRequestId = 0;
+    let selectedWord = "";
+    let selectedName = "";
+    const quizAnswers = {};
+
+    function stopSpeech() {
+      speechRequestId += 1;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function showScreen(screenToShow) {
+      stopSpeech();
+      [
+        startScreen,
+        menuScreen,
+        vocabularyScreen,
+        grammarScreen,
+        quizScreen,
+        introductionScreen
+      ].forEach(function (screen) {
+        screen.hidden = true;
+      });
+
+      screenToShow.hidden = false;
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById("startButton").addEventListener("click", function () {
+      showScreen(menuScreen);
+    });
+
+    document.getElementById("startScreenButton").addEventListener("click", function () {
+      showScreen(startScreen);
+    });
+
+    document.getElementById("vocabularyButton").addEventListener("click", function () {
+      showScreen(vocabularyScreen);
+    });
+
+    document.getElementById("grammarButton").addEventListener("click", function () {
+      showScreen(grammarScreen);
+    });
+
+    document.getElementById("quizButton").addEventListener("click", function () {
+      showScreen(quizScreen);
+    });
+
+    document.getElementById("introductionButton").addEventListener("click", function () {
+      showScreen(introductionScreen);
+    });
+
+    document.getElementById("menuScreenButton").addEventListener("click", function () {
+      showScreen(menuScreen);
+    });
+
+    document.getElementById("grammarMenuButton").addEventListener("click", function () {
+      showScreen(menuScreen);
+    });
+
+    document.getElementById("quizMenuButton").addEventListener("click", function () {
+      showScreen(menuScreen);
+    });
+
+    document.getElementById("introductionMenuButton").addEventListener("click", function () {
+      showScreen(menuScreen);
+    });
+
+    document.querySelectorAll(".listen-button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const country = button.dataset.country;
+        const sentence = country + ". " + country + " 사람이에요.";
+
+        stopSpeech();
+        const currentRequestId = speechRequestId;
+        speechStatus.textContent = "읽을 문장: " + sentence;
+
+        if (!("speechSynthesis" in window) ||
+            typeof window.SpeechSynthesisUtterance === "undefined") {
+          speechStatus.textContent = "이 브라우저에서는 음성 합성을 지원하지 않아요.";
+          return;
+        }
+
+        try {
+          const utterance = new SpeechSynthesisUtterance(sentence);
+          utterance.lang = "ko-KR";
+          utterance.rate = 0.9;
+
+          utterance.onerror = function () {
+            if (currentRequestId === speechRequestId) {
+              speechStatus.textContent = "음성을 재생하는 중 오류가 발생했어요. 다시 시도해 주세요.";
+            }
+          };
+
+          utterance.onend = function () {
+            if (currentRequestId === speechRequestId) {
+              speechStatus.textContent = "읽기 완료: " + sentence;
+            }
+          };
+
+          window.speechSynthesis.speak(utterance);
+        } catch (error) {
+          if (currentRequestId === speechRequestId) {
+            speechStatus.textContent = "음성을 재생하는 중 오류가 발생했어요. 다시 시도해 주세요.";
+          }
+        }
+      });
+    });
+
+    function selectWord(word) {
+      selectedWord = word;
+      const studentSelected = word === "학생";
+
+      studentChoice.classList.toggle("selected", studentSelected);
+      doctorChoice.classList.toggle("selected", word === "의사");
+      studentChoice.setAttribute("aria-pressed", String(studentSelected));
+      doctorChoice.setAttribute("aria-pressed", String(word === "의사"));
+      grammarResult.textContent = "선택한 단어: " + word;
+    }
+
+    studentChoice.addEventListener("click", function () {
+      selectWord("학생");
+    });
+
+    doctorChoice.addEventListener("click", function () {
+      selectWord("의사");
+    });
+
+    document.getElementById("checkSentenceButton").addEventListener("click", function () {
+      if (!selectedWord) {
+        grammarResult.textContent = "먼저 단어를 골라 주세요.";
+        return;
+      }
+      grammarResult.textContent = selectedWord === "학생"
+        ? "저는 학생이에요."
+        : "저는 의사예요.";
+    });
+
+    function selectName(name) {
+      selectedName = name;
+      const sujinSelected = name === "수진";
+
+      sujinChoice.classList.toggle("selected", sujinSelected);
+      minsuChoice.classList.toggle("selected", name === "민수");
+      sujinChoice.setAttribute("aria-pressed", String(sujinSelected));
+      minsuChoice.setAttribute("aria-pressed", String(name === "민수"));
+      topicResult.textContent = "선택한 이름: " + name;
+    }
+
+    sujinChoice.addEventListener("click", function () {
+      selectName("수진");
+    });
+
+    minsuChoice.addEventListener("click", function () {
+      selectName("민수");
+    });
+
+    document.getElementById("checkTopicButton").addEventListener("click", function () {
+      if (!selectedName) {
+        topicResult.textContent = "먼저 이름을 골라 주세요.";
+        return;
+      }
+      topicResult.textContent = selectedName === "수진"
+        ? "수진은 학생이에요."
+        : "민수는 의사예요.";
+    });
+
+    document.querySelectorAll(".quiz-question").forEach(function (question) {
+      const questionNumber = question.dataset.question;
+      const answerButtons = question.querySelectorAll(".answer-button");
+
+      answerButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          quizAnswers[questionNumber] = button.dataset.value;
+
+          answerButtons.forEach(function (option) {
+            const isSelected = option === button;
+            option.classList.toggle("selected", isSelected);
+            option.setAttribute("aria-pressed", String(isSelected));
+          });
+
+          const feedback = document.getElementById("feedback" + questionNumber);
+          feedback.className = "question-feedback";
+          feedback.textContent = "";
+        });
+      });
+    });
+
+    const quizExplanations = {
+      "1": "학생에는 받침이 있어서 이에요를 붙여요.",
+      "2": "의사에는 받침이 없어서 예요를 붙여요.",
+      "3": "수진에는 받침이 있어서 은을 붙여요."
+    };
+
+    document.getElementById("gradeButton").addEventListener("click", function () {
+      let score = 0;
+
+      document.querySelectorAll(".quiz-question").forEach(function (question) {
+        const questionNumber = question.dataset.question;
+        const correctAnswer = question.dataset.answer;
+        const selectedAnswer = quizAnswers[questionNumber];
+        const feedback = document.getElementById("feedback" + questionNumber);
+
+        feedback.classList.add("visible");
+
+        if (!selectedAnswer) {
+          feedback.classList.add("unanswered");
+          feedback.textContent = "아직 답을 고르지 않았어요. 점수는 주지 않습니다.";
+          return;
+        }
+
+        if (selectedAnswer === correctAnswer) {
+          score += 1;
+          feedback.classList.add("correct");
+          feedback.textContent = "정답이에요. " + quizExplanations[questionNumber];
+        } else {
+          feedback.classList.add("incorrect");
+          feedback.textContent = "오답이에요. 정답은 '" + correctAnswer + "'입니다. " +
+            quizExplanations[questionNumber];
+        }
+      });
+
+      const scoreElement = document.getElementById("quizScore");
+      scoreElement.textContent = "점수: " + score + " / 3점";
+      scoreElement.classList.add("visible");
+    });
+
+    document.getElementById("retryButton").addEventListener("click", function () {
+      Object.keys(quizAnswers).forEach(function (key) {
+        delete quizAnswers[key];
+      });
+
+      document.querySelectorAll(".quiz-question").forEach(function (question) {
+        question.querySelectorAll(".answer-button").forEach(function (button) {
+          button.classList.remove("selected");
+          button.setAttribute("aria-pressed", "false");
+        });
+
+        const feedback = document.getElementById("feedback" + question.dataset.question);
+        feedback.className = "question-feedback";
+        feedback.textContent = "";
+      });
+
+      const scoreElement = document.getElementById("quizScore");
+      scoreElement.textContent = "";
+      scoreElement.classList.remove("visible");
+      window.scrollTo(0, 0);
+    });
+
+    const nameInput = document.getElementById("nameInput");
+    const countrySelect = document.getElementById("countrySelect");
+    const jobSelect = document.getElementById("jobSelect");
+    const introMessage = document.getElementById("introMessage");
+    const introductionResult = document.getElementById("introductionResult");
+
+    function getNameCopula(name) {
+      const lastCharacter = name.charAt(name.length - 1);
+      const characterCode = lastCharacter.charCodeAt(0);
+      const hangulBase = 0xAC00;
+      const hangulEnd = 0xD7A3;
+
+      if (characterCode < hangulBase || characterCode > hangulEnd) {
+        return "예요";
+      }
+
+      const jongseongIndex = (characterCode - hangulBase) % 28;
+      return jongseongIndex === 0 ? "예요" : "이에요";
+    }
+
+    document.getElementById("createIntroductionButton").addEventListener("click", function () {
+      const name = nameInput.value.trim();
+
+      introMessage.textContent = "";
+      introductionResult.textContent = "";
+      introductionResult.classList.remove("visible");
+
+      if (!name) {
+        introMessage.textContent = "이름을 입력해 주세요.";
+        return;
+      }
+
+      if (!/^[가-힣]+$/.test(name)) {
+        introMessage.textContent = "이름은 한글로만 입력해 주세요.";
+        return;
+      }
+
+      const country = countrySelect.value;
+      const job = jobSelect.value;
+      const nameCopula = getNameCopula(name);
+      const introduction = [
+        "안녕하세요!",
+        "저는 " + name + nameCopula + ".",
+        "저는 " + country + " 사람이에요.",
+        "저는 " + job + (job === "학생" ? "이에요." : "예요."),
+        "만나서 반가워요!"
+      ].join("\n");
+
+      introductionResult.textContent = introduction;
+      introductionResult.classList.add("visible");
+    });
+
+    document.getElementById("resetIntroductionButton").addEventListener("click", function () {
+      nameInput.value = "";
+      countrySelect.selectedIndex = 0;
+      jobSelect.selectedIndex = 0;
+      introMessage.textContent = "";
+      introductionResult.textContent = "";
+      introductionResult.classList.remove("visible");
+      nameInput.focus();
+    });
+  </script>
+</body>
+</html>

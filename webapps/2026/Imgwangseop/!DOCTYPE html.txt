@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>네모 세상 한국어 게임</title>
+  <style>
+    :root {
+      --green: #315d42;
+      --green-dark: #203d2c;
+      --brown: #765238;
+      --cream: #fffaf0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--green-dark);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    .screen {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 28px 18px;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    #startScreen {
+      background-image:
+        linear-gradient(rgba(25, 48, 33, .48), rgba(25, 48, 33, .62)),
+        url("배경사진 모음/교재 배경사진.png");
+    }
+
+    #menuScreen,
+    #actionScreen,
+    #placeScreen,
+    #grammarScreen {
+      background-image:
+        linear-gradient(rgba(25, 48, 33, .52), rgba(25, 48, 33, .68)),
+        url("배경사진 모음/학습 파일 배경사진2.jpg");
+    }
+
+    .content-card {
+      width: min(100%, 780px);
+      padding: clamp(28px, 6vw, 58px);
+      border: 2px solid rgba(255, 255, 255, .55);
+      border-radius: 26px;
+      background: rgba(255, 250, 240, .96);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, .28);
+      text-align: center;
+    }
+
+    .label {
+      margin: 0 0 12px;
+      color: var(--brown);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    h1,
+    h2 {
+      color: var(--green-dark);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      line-height: 1.25;
+    }
+
+    .unit-title {
+      margin: 24px 0 12px;
+      color: var(--brown);
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .learning-goal {
+      margin: 0 0 30px;
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      line-height: 1.7;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 15px 30px;
+      color: #fff;
+      background: var(--green);
+      font: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color .2s ease, transform .2s ease;
+    }
+
+    button:hover {
+      background: var(--green-dark);
+      transform: translateY(-2px);
+    }
+
+    button:focus-visible {
+      outline: 4px solid #d7ad61;
+      outline-offset: 4px;
+    }
+
+    .start-button {
+      min-width: 180px;
+      font-size: 1.15rem;
+    }
+
+    .source {
+      margin: 15px 0 0;
+      color: #594936;
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+
+    .menu-card {
+      width: min(100%, 980px);
+      padding: clamp(24px, 5vw, 42px);
+    }
+
+    .menu-card h2,
+    .action-card h2,
+    .place-card h2,
+    .grammar-card h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+    }
+
+    .menu-intro,
+    .action-intro,
+    .place-intro,
+    .grammar-intro {
+      margin: 0 0 24px;
+      color: #594936;
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      text-align: left;
+    }
+
+    .activity-card {
+      min-height: 160px;
+      padding: 22px;
+      border: 2px solid #d8c6a9;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .78);
+    }
+
+    .activity-card h3 {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-size: 1.35rem;
+    }
+
+    .activity-card p {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .coming-soon {
+      color: var(--brown);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .study-button {
+      padding: 10px 18px;
+      font-size: .98rem;
+    }
+
+    .back-button {
+      margin-top: 26px;
+      background: var(--brown);
+    }
+
+    .back-button:hover {
+      background: #593c27;
+    }
+
+    /* 행동 화면 */
+    .action-card {
+      width: min(100%, 1160px);
+      padding: clamp(20px, 4vw, 38px);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      text-align: center;
+    }
+
+    .photo-card {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #dfd1b9;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .82);
+    }
+
+    .image-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #e7e1d4;
+      cursor: pointer;
+    }
+
+    .activity-image,
+    .ore-cover {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .activity-image {
+      z-index: 1;
+    }
+
+    .ore-cover {
+      z-index: 2;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: clip-path .22s ease, opacity .22s ease;
+    }
+
+    .ore-cover.crack-one {
+      clip-path: polygon(
+        0 0, 100% 0, 100% 100%, 0 100%,
+        0 0, 44% 38%, 40% 47%, 49% 53%, 43% 63%,
+        53% 58%, 57% 48%, 50% 41%, 44% 38%
+      );
+    }
+
+    .ore-cover.crack-two {
+      clip-path: polygon(
+        0 0, 100% 0, 100% 100%, 0 100%,
+        0 0, 37% 27%, 32% 40%, 40% 48%, 33% 58%,
+        43% 66%, 51% 57%, 62% 63%, 69% 52%,
+        61% 43%, 67% 33%, 55% 28%, 48% 37%, 37% 27%
+      );
+    }
+
+    .ore-cover.broken {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .photo-title {
+      margin: 10px 2px 2px;
+      color: #2a3d30;
+      font-size: clamp(.9rem, 1.6vw, 1.08rem);
+      font-weight: 800;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    /* 이전 장소 단어 연습 화면 */
+    .place-card {
+      width: min(100%, 1120px);
+      padding: clamp(20px, 4vw, 38px);
+    }
+
+    .place-layout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        ". house ."
+        "cafe center school"
+        "cinema . library";
+      align-items: center;
+      justify-items: center;
+      gap: 16px;
+      width: min(100%, 900px);
+      margin: 0 auto 24px;
+    }
+
+    .place-item {
+      position: relative;
+      width: min(100%, 210px);
+      padding: 9px;
+      border: 1px solid #d8c6a9;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .88);
+    }
+
+    .place-item[data-place="집"] { grid-area: house; }
+    .place-item[data-place="카페"] { grid-area: cafe; }
+    .place-item[data-place="학교"] { grid-area: school; }
+    .place-item[data-place="영화관"] { grid-area: cinema; }
+    .place-item[data-place="도서관"] { grid-area: library; }
+
+    .place-image-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+    }
+
+    .place-image-button:hover {
+      transform: none;
+      background: transparent;
+    }
+
+    .place-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .drop-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin-top: 8px;
+      padding: 5px;
+      border: 2px solid #222;
+      border-radius: 5px;
+      background: #fff;
+      color: #333;
+    }
+
+    .drop-slot.drop-ready {
+      border-color: #bd8730;
+      background: #fff5dc;
+      outline: 3px solid rgba(213, 165, 68, .45);
+    }
+
+    .feedback {
+      position: absolute;
+      z-index: 3;
+      top: 38%;
+      left: 50%;
+      width: max-content;
+      max-width: 96%;
+      padding: 9px 12px;
+      border: 2px solid rgba(255, 255, 255, .9);
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(30, 57, 40, .95);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+      font-size: clamp(.95rem, 2.5vw, 1.2rem);
+      font-weight: 900;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .feedback.wrong {
+      background: rgba(108, 48, 37, .96);
+    }
+
+    .center-note {
+      grid-area: center;
+      width: 100%;
+      color: var(--brown);
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .word-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      min-height: 76px;
+      margin: 0 auto;
+      padding: 15px;
+      border: 2px solid #111;
+      background: #fff;
+    }
+
+    .word-chip {
+      min-width: 85px;
+      padding: 10px 16px;
+      border: 1px solid #9a9a9a;
+      border-radius: 8px;
+      color: #222;
+      background: #fff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .word-chip.selected {
+      outline: 3px solid #d5a544;
+    }
+
+    .word-chip.placed {
+      opacity: .45;
+      cursor: default;
+    }
+
+    /* 새 문법 화면 */
+    .grammar-card {
+      width: min(100%, 1220px);
+      padding: clamp(20px, 4vw, 38px);
+    }
+
+    .grammar-intro {
+      margin-bottom: 22px;
+    }
+
+    .grammar-rows {
+      display: grid;
+      gap: 12px;
+      width: min(100%, 1040px);
+      margin: 0 auto;
+    }
+
+    .grammar-row {
+      display: grid;
+      grid-template-columns: minmax(90px, 1fr) 64px minmax(90px, 1fr) 64px minmax(90px, 1fr);
+      align-items: center;
+      gap: 10px;
+      min-height: 118px;
+      padding: 10px;
+      border: 1px solid #d7c6a9;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .76);
+    }
+
+    .grammar-photo {
+      display: block;
+      width: 100%;
+      max-width: 180px;
+      aspect-ratio: 1 / 1;
+      margin: auto;
+      border: 1px solid #c6b79e;
+      border-radius: 10px;
+      background: #eee7d9;
+      object-fit: cover;
+    }
+
+    .particle {
+      color: var(--green-dark);
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .grammar-caption {
+      margin: 6px 0 0;
+      color: #3d493d;
+      font-size: .88rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 700px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .activity-card {
+        min-height: auto;
+      }
+
+      .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .photo-card {
+        padding: 8px;
+      }
+
+      .place-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          "house cafe"
+          "center school"
+          "cinema library";
+        gap: 10px;
+      }
+
+      .place-item {
+        width: 100%;
+        max-width: 180px;
+      }
+
+      .grammar-rows {
+        gap: 9px;
+      }
+
+      .grammar-row {
+        grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr) 38px minmax(0, 1fr);
+        gap: 5px;
+        min-height: 0;
+        padding: 7px 4px;
+      }
+
+      .grammar-photo {
+        border-radius: 7px;
+      }
+
+      .particle {
+        font-size: 1rem;
+      }
+
+      .grammar-caption {
+        font-size: .72rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .place-item {
+        padding: 6px;
+      }
+
+      .word-bar {
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .word-chip {
+        min-width: 72px;
+        padding: 9px 11px;
+        font-size: 1rem;
+      }
+
+      .grammar-row {
+        grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr);
+        gap: 3px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <section id="startScreen" class="screen active" aria-label="시작 화면">
+      <div class="content-card">
+        <p class="label">한국어 학습 게임</p>
+        <h1>네모 세상 한국어 게임</h1>
+        <p class="unit-title">나는 집에서 유튜브를 볼거야</p>
+        <p class="learning-goal">
+          학습 목표: 어디에서 무엇을 하는지 설명할 수 있어요.
+        </p>
+        <button id="startButton" class="start-button" type="button">학습시작</button>
+        <p class="source">
+          출처: 『서강대 한국어 교재 3강, 영화관에서 영화를 봐요.』, 서강대학교
+        </p>
+      </div>
+    </section>
+
+    <section id="menuScreen" class="screen" aria-label="학습 메뉴">
+      <div class="content-card menu-card">
+        <p class="label">학습 메뉴</p>
+        <h2>무엇을 공부할까요?</h2>
+        <p class="menu-intro">공부할 내용을 선택해 보세요.</p>
+
+        <div class="menu-grid">
+          <article class="activity-card">
+            <h3>행동</h3>
+            <p>무엇을 하는지 공부해요.</p>
+            <button id="actionStudyButton" class="study-button" type="button">학습하기</button>
+          </article>
+
+          <article class="activity-card">
+            <h3>장소</h3>
+            <p>어디인지를 공부해요.</p>
+            <button id="placeStudyButton" class="study-button" type="button">학습하기</button>
+          </article>
+
+          <article class="activity-card">
+            <h3>문법</h3>
+            <p>-에서는 어떻게 쓰이는지 배워요.</p>
+            <button id="grammarStudyButton" class="study-button" type="button">배워보기</button>
+          </article>
+
+          <article class="activity-card">
+            <h3>확인 퀴즈</h3>
+            <p>배운 내용을 확인해요.</p>
+            <span class="coming-soon">다음 단계에서 만들어요</span>
+          </article>
+        </div>
+
+        <button class="back-button" type="button" data-screen="startScreen">
+          처음 화면으로 돌아가기
+        </button>
+      </div>
+    </section>
+
+    <section id="actionScreen" class="screen" aria-label="행동 학습 화면">
+      <div class="content-card action-card">
+        <p class="label">행동</p>
+        <h2>무엇을 해요?</h2>
+        <p class="action-intro">
+          광석 사진을 세 번 누르면 행동 사진이 보여요.
+          사진이 나타난 뒤 누르면 제목을 소리 내어 읽어 줘요.
+        </p>
+        <div id="photoGrid" class="photo-grid"></div>
+        <button class="back-button" type="button" data-screen="menuScreen">
+          학습 메뉴로 돌아가기
+        </button>
+      </div>
+    </section>
+
+    <section id="placeScreen" class="screen" aria-label="장소 단어 배열 연습">
+      <div class="content-card place-card">
+        <p class="label">장소</p>
+        <h2>장소 단어들 맞게 나열하기</h2>
+        <p class="place-intro">
+          사진을 눌러 영어 발음을 들어 보세요. 단어를 알맞은 사진 아래 칸에 놓아 보세요.
+        </p>
+
+        <div id="placeLayout" class="place-layout">
+          <div class="center-note">단어를 알맞은<br>사진에 놓아 보세요.</div>
+        </div>
+
+        <div id="wordBar" class="word-bar" aria-label="장소 단어 바"></div>
+
+        <button class="back-button" type="button" data-screen="menuScreen">
+          학습 메뉴로 돌아가기
+        </button>
+      </div>
+    </section>
+
+    <section id="grammarScreen" class="screen" aria-label="문법 화면">
+      <div class="content-card grammar-card">
+        <p class="label">문법</p>
+        <h2>장소에서 하는 행동</h2>
+        <p class="grammar-intro">
+          장소, '에서', 행동을 순서대로 살펴보세요.
+        </p>
+
+        <div id="grammarRows" class="grammar-rows"></div>
+
+        <button class="back-button" type="button" data-screen="menuScreen">
+          학습 메뉴로 돌아가기
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const activityNames = [
+      "가다", "공부하다", "물을 마시다", "비자를 받다",
+      "세수하다", "수영하다", "숙제하다", "아침 식사하다",
+      "여행을 하다", "영어를 가르치다", "영화를 보다", "운동하다",
+      "음악을 듣다", "이야기하다", "일하다", "저녁 식사하다",
+      "전화하다", "점심 식사하다", "책을 빌리다", "책을 읽다",
+      "춤을 추다", "친구를 만나다", "컴퓨터를 하다", "테니스를 치다"
+    ];
+
+    const oreImagePaths = [
+      "마인크래프트 광석 이미지/석탄.png",
+      "마인크래프트 광석 이미지/철.png",
+      "마인크래프트 광석 이미지/금.png",
+      "마인크래프트 광석 이미지/다이아.png"
+    ];
+
+    const places = [
+      { korean: "집", english: "house", file: "마크 집.png" },
+      { korean: "카페", english: "cafe", file: "마크 카페.png" },
+      { korean: "학교", english: "school", file: "마크 학교.png" },
+      { korean: "영화관", english: "cinema", file: "마크 영화관.png" },
+      { korean: "도서관", english: "library", file: "마크 도서관.png" }
+    ];
+
+    const grammarPairs = [
+      { place: "마크 집.png", action: "가다.png", study: "집에.png", actionLabel: "가다" },
+      { place: "마크 카페.png", action: "친구를 만나다.png", study: "친구를.png", actionLabel: "친구를 만나다" },
+      { place: "마크 학교.png", action: "공부하다.png", study: "공부.png", actionLabel: "공부하다" },
+      { place: "마크 영화관.png", action: "영화를 보다.png", study: "영화.png", actionLabel: "영화를 보다" },
+      { place: "마크 도서관.png", action: "책을 빌리다.png", study: "책을.png", actionLabel: "책을 빌리다" }
+    ];
+
+    const photoGrid = document.getElementById("photoGrid");
+    const placeLayout = document.getElementById("placeLayout");
+    const wordBar = document.getElementById("wordBar");
+    const grammarRows = document.getElementById("grammarRows");
+
+    function showScreen(screenToShow) {
+      document.querySelectorAll(".screen").forEach((screen) => {
+        screen.classList.toggle("active", screen === screenToShow);
+      });
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+
+    function resetOreCovers() {
+      photoGrid.querySelectorAll(".ore-cover").forEach((cover) => {
+        cover.dataset.clicks = "0";
+        cover.classList.remove("crack-one", "crack-two", "broken");
+        cover.setAttribute("aria-hidden", "false");
+      });
+    }
+
+    function resetPlaceActivity() {
+      document.querySelectorAll(".word-chip").forEach((chip) => {
+        chip.classList.remove("placed", "selected");
+        chip.draggable = true;
+        chip.setAttribute("aria-disabled", "false");
+        chip.dataset.selected = "false";
+        wordBar.appendChild(chip);
+      });
+
+      document.querySelectorAll(".drop-slot").forEach((slot) => {
+        slot.replaceChildren();
+      });
+
+      document.querySelectorAll(".feedback").forEach((feedback) => {
+        window.clearTimeout(feedback.hideTimer);
+        feedback.hidden = true;
+        feedback.textContent = "";
+        feedback.classList.remove("wrong");
+      });
+    }
+
+    document.getElementById("startButton").addEventListener("click", () => {
+      showScreen(document.getElementById("menuScreen"));
+    });
+
+    document.getElementById("actionStudyButton").addEventListener("click", () => {
+      resetOreCovers();
+      showScreen(document.getElementById("actionScreen"));
+    });
+
+    document.getElementById("placeStudyButton").addEventListener("click", () => {
+      resetPlaceActivity();
+      showScreen(document.getElementById("placeScreen"));
+    });
+
+    document.getElementById("grammarStudyButton").addEventListener("click", () => {
+      showScreen(document.getElementById("grammarScreen"));
+    });
+
+    document.querySelectorAll("[data-screen]").forEach((button) => {
+      button.addEventListener("click", () => {
+        showScreen(document.getElementById(button.dataset.screen));
+      });
+    });
+
+    /* 행동 사진과 광석 덮개 */
+    activityNames.forEach((name, index) => {
+      const card = document.createElement("article");
+      card.className = "photo-card";
+
+      const imageWrap = document.createElement("div");
+      imageWrap.className = "image-wrap";
+      imageWrap.setAttribute("role", "button");
+      imageWrap.setAttribute("tabindex", "0");
+      imageWrap.setAttribute("aria-label", `${name} 사진`);
+
+      const activityImage = document.createElement("img");
+      activityImage.className = "activity-image";
+      activityImage.src = `서강대 교재 파일/서강대 교재 이미지/${name}.png`;
+      activityImage.alt = name;
+      activityImage.loading = "lazy";
+
+      const oreCover = document.createElement("img");
+      oreCover.className = "ore-cover";
+      oreCover.src = oreImagePaths[index % 4];
+      oreCover.alt = `${["석탄", "철", "금", "다이아"][index % 4]} 광석 덮개`;
+      oreCover.dataset.clicks = "0";
+      oreCover.draggable = false;
+
+      oreCover.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const clicks = Number(oreCover.dataset.clicks) + 1;
+        oreCover.dataset.clicks = String(clicks);
+
+        if (clicks === 1) {
+          oreCover.classList.add("crack-one");
+        } else if (clicks === 2) {
+          oreCover.classList.remove("crack-one");
+          oreCover.classList.add("crack-two");
+        } else {
+          oreCover.classList.remove("crack-one", "crack-two");
+          oreCover.classList.add("broken");
+          oreCover.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      function speakActivityName() {
+        if (!oreCover.classList.contains("broken")) return;
+        if (!("speechSynthesis" in window)) {
+          alert("이 브라우저에서는 음성 읽기를 사용할 수 없어요.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(name);
+        utterance.lang = "ko-KR";
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      imageWrap.addEventListener("click", speakActivityName);
+      imageWrap.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          speakActivityName();
+        }
+      });
+
+      const title = document.createElement("p");
+      title.className = "photo-title";
+      title.textContent = name;
+
+      imageWrap.append(activityImage, oreCover);
+      card.append(imageWrap, title);
+      photoGrid.appendChild(card);
+    });
+
+    function showPlaceFeedback(card, correct) {
+      const feedback = card.querySelector(".feedback");
+      feedback.textContent = correct ? "정답입니다!" : "틀렸습니다...";
+      feedback.classList.toggle("wrong", !correct);
+      feedback.hidden = false;
+
+      window.clearTimeout(feedback.hideTimer);
+      feedback.hideTimer = window.setTimeout(() => {
+        feedback.hidden = true;
+      }, 2200);
+    }
+
+    function placeWord(slot, chip) {
+      if (!slot || !chip || chip.classList.contains("placed")) return;
+
+      const card = slot.closest(".place-item");
+      const correct = chip.dataset.word === card.dataset.place;
+      showPlaceFeedback(card, correct);
+
+      if (correct) {
+        slot.replaceChildren(chip);
+        chip.classList.add("placed");
+        chip.classList.remove("selected");
+        chip.draggable = false;
+        chip.setAttribute("aria-disabled", "true");
+        chip.dataset.selected = "false";
+      }
+    }
+
+    /* 이전 장소 단어 연습 화면 */
+    places.forEach((place) => {
+      const card = document.createElement("article");
+      card.className = "place-item";
+      card.dataset.place = place.korean;
+
+      const imageButton = document.createElement("button");
+      imageButton.type = "button";
+      imageButton.className = "place-image-button";
+      imageButton.setAttribute("aria-label", `${place.korean} 사진, 영어 ${place.english} 발음 듣기`);
+
+      const image = document.createElement("img");
+      image.className = "place-image";
+      image.src = `마크 장소/${place.file}`;
+      image.alt = `${place.korean} 사진`;
+      image.loading = "lazy";
+      imageButton.appendChild(image);
+
+      imageButton.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          alert("이 브라우저에서는 음성 읽기를 사용할 수 없어요.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(place.english);
+        utterance.lang = "en-US";
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      });
+
+      const slot = document.createElement("div");
+      slot.className = "drop-slot";
+      slot.setAttribute("aria-label", `${place.korean} 사진의 단어 놓는 칸`);
+
+      const feedback = document.createElement("div");
+      feedback.className = "feedback";
+      feedback.hidden = true;
+      feedback.setAttribute("aria-live", "polite");
+
+      card.append(imageButton, slot, feedback);
+      placeLayout.appendChild(card);
+
+      slot.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        slot.classList.add("drop-ready");
+      });
+
+      slot.addEventListener("dragleave", () => {
+        slot.classList.remove("drop-ready");
+      });
+
+      slot.addEventListener("drop", (event) => {
+        event.preventDefault();
+        slot.classList.remove("drop-ready");
+        const word = event.dataTransfer.getData("text/plain");
+        const chip = [...document.querySelectorAll(".word-chip")]
+          .find((item) => item.dataset.word === word);
+        if (chip) placeWord(slot, chip);
+      });
+
+      slot.addEventListener("click", () => {
+        const selected = document.querySelector('.word-chip[data-selected="true"]');
+        if (selected) placeWord(slot, selected);
+      });
+    });
+
+    places.forEach((place) => {
+      const chip = document.createElement("div");
+      chip.className = "word-chip";
+      chip.textContent = place.korean;
+      chip.dataset.word = place.korean;
+      chip.dataset.selected = "false";
+      chip.draggable = true;
+      chip.setAttribute("role", "button");
+      chip.setAttribute("tabindex", "0");
+      chip.setAttribute("aria-label", `${place.korean} 단어. 사진 아래 칸으로 끌어다 놓으세요.`);
+
+      chip.addEventListener("dragstart", (event) => {
+        if (chip.classList.contains("placed")) {
+          event.preventDefault();
+          return;
+        }
+        event.dataTransfer.setData("text/plain", place.korean);
+        event.dataTransfer.effectAllowed = "move";
+      });
+
+      chip.addEventListener("click", () => {
+        if (chip.classList.contains("placed")) return;
+
+        document.querySelectorAll(".word-chip").forEach((other) => {
+          other.classList.remove("selected");
+          other.dataset.selected = "false";
+        });
+
+        chip.classList.add("selected");
+        chip.dataset.selected = "true";
+      });
+
+      chip.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          chip.click();
+        }
+      });
+
+      wordBar.appendChild(chip);
+    });
+
+    /* 새 문법 화면: 장소 + 에서 + 행동 + 학습 사진 */
+    grammarPairs.forEach((pair) => {
+      const row = document.createElement("div");
+      row.className = "grammar-row";
+
+      const placeColumn = document.createElement("div");
+      const placeImage = document.createElement("img");
+      placeImage.className = "grammar-photo";
+      placeImage.src = `마크 장소/${pair.place}`;
+      placeImage.alt = pair.place.replace(".png", "");
+      placeImage.loading = "lazy";
+
+      const placeCaption = document.createElement("p");
+      placeCaption.className = "grammar-caption";
+      placeCaption.textContent = pair.place.replace(".png", "");
+      placeColumn.append(placeImage, placeCaption);
+
+      const particle = document.createElement("div");
+      particle.className = "particle";
+      particle.textContent = "에서";
+
+      const actionColumn = document.createElement("div");
+      const actionImage = document.createElement("img");
+      actionImage.className = "grammar-photo";
+      actionImage.src = `서강대 교재 파일/서강대 교재 이미지/${pair.action}`;
+      actionImage.alt = pair.actionLabel;
+      actionImage.loading = "lazy";
+
+      const actionCaption = document.createElement("p");
+      actionCaption.className = "grammar-caption";
+      actionCaption.textContent = pair.actionLabel;
+      actionColumn.append(actionImage, actionCaption);
+
+      const arrow = document.createElement("div");
+      arrow.className = "particle";
+      arrow.textContent = "→";
+      arrow.setAttribute("aria-hidden", "true");
+
+      const studyColumn = document.createElement("div");
+      const studyImage = document.createElement("img");
+      studyImage.className = "grammar-photo";
+      studyImage.src = `학습 사진/${pair.study}`;
+      studyImage.alt = pair.study.replace(".png", "");
+      studyImage.loading = "lazy";
+
+      const studyCaption = document.createElement("p");
+      studyCaption.className = "grammar-caption";
+      studyCaption.textContent = pair.study.replace(".png", "");
+      studyColumn.append(studyImage, studyCaption);
+
+      row.append(placeColumn, particle, actionColumn, arrow, studyColumn);
+      grammarRows.appendChild(row);
+    });
+  </script>
+</body>
+</html>

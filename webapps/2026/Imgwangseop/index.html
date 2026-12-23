@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>네모 세상 한국어 게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: #fffdf4;
+      font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+    .screen {
+      min-height: 100vh;
+      padding: 30px 18px;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    #start-screen, #menu-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #start-screen {
+      background-image:
+        linear-gradient(rgba(28,53,35,.22), rgba(36,48,31,.36)),
+        url("배경사진 모음/교재 배경사진.png");
+    }
+    #menu-screen, #action-screen, #place-screen, #grammar-screen, #quiz-screen {
+      background-image:
+        linear-gradient(rgba(28,53,35,.44), rgba(36,48,31,.59)),
+        url("배경사진 모음/학습 파일 배경사진2.jpg");
+    }
+    .panel {
+      width: min(100%, 1120px);
+      margin: auto;
+      padding: clamp(22px,5vw,48px);
+      text-align: center;
+      background: rgba(39,62,42,.67);
+      border: 2px solid rgba(242,226,186,.75);
+      border-radius: 24px;
+      box-shadow: 0 16px 44px rgba(20,28,18,.28);
+      backdrop-filter: blur(2px);
+    }
+    #start-screen .panel {
+      width: min(100%,760px);
+      padding: clamp(30px,7vw,60px);
+    }
+    .app-name {
+      margin: 0 0 16px;
+      color: #e1eac9;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    h1,h2 {
+      margin: 0;
+      color: #fff8e8;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    h1 { font-size: clamp(2rem,6vw,3.4rem); }
+    h2 { font-size: clamp(1.9rem,5vw,2.8rem); }
+    .decoration {
+      width: 76px;
+      height: 5px;
+      margin: 24px auto;
+      border-radius: 99px;
+      background: #c7955a;
+    }
+    .goal {
+      margin: 0 auto 30px;
+      font-size: clamp(1.1rem,3vw,1.4rem);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+    .goal strong { display: block; color: #e1eac9; }
+    .source {
+      margin: 22px 0 0;
+      color: #fff8e8;
+      font-size: .95rem;
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+    .subtitle {
+      margin: 12px 0 26px;
+      color: #e1eac9;
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+    button,input { font: inherit; }
+    button { cursor: pointer; }
+    .main-button,.back-button,.learn-button,.check-button {
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: #8a5a35;
+      box-shadow: 0 5px #5e3c25;
+      font-weight: 700;
+      transition: .15s;
+    }
+    .main-button {
+      min-width: 210px;
+      padding: 16px 32px;
+      font-size: 1.25rem;
+    }
+    .back-button {
+      min-width: 220px;
+      padding: 13px 25px;
+      font-size: 1.05rem;
+    }
+    .learn-button,.check-button {
+      margin-top: 14px;
+      padding: 10px 22px;
+      font-size: 1rem;
+    }
+    .main-button:hover,.back-button:hover,.learn-button:hover,.check-button:hover {
+      background: #a06b40;
+      transform: translateY(-2px);
+    }
+    button:focus-visible,input:focus-visible {
+      outline: 4px solid #f4d99b;
+      outline-offset: 4px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 16px;
+      margin: 26px 0;
+      text-align: left;
+    }
+    .menu-item {
+      padding: 20px;
+      border: 1px solid rgba(242,226,186,.7);
+      border-radius: 16px;
+      background: rgba(245,238,215,.16);
+    }
+    .menu-item h3 {
+      margin: 0 0 8px;
+      color: #f1d5a4;
+      font-size: 1.4rem;
+    }
+    .menu-item p {
+      margin: 0;
+      font-size: 1.03rem;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    /* 행동 화면 */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .action-card {
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid rgba(242,226,186,.7);
+      border-radius: 14px;
+      background: rgba(245,238,215,.16);
+    }
+    .action-frame {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 10px;
+      background: rgba(38,56,41,.8);
+    }
+    .action-image,.action-image-button {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .action-image {
+      object-fit: contain;
+      background: rgba(255,255,255,.06);
+    }
+    .action-image-button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .action-label {
+      margin: 9px 2px 2px;
+      font-size: clamp(.9rem,1.7vw,1.15rem);
+      font-weight: 700;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .ore-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      background: #263829;
+    }
+    .ore-cover img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ore-cover::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: linear-gradient(rgba(17,24,16,.08),rgba(17,24,16,.38));
+      pointer-events: none;
+    }
+    .ore-count {
+      position: absolute;
+      z-index: 2;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 9px;
+      border-radius: 99px;
+      color: #fff3cf;
+      background: rgba(20,28,18,.82);
+      font-size: .85rem;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .ore-cover.crack-1 img {
+      opacity: .8;
+      filter: brightness(.8);
+      transform: rotate(-1deg) scale(.97);
+    }
+    .ore-cover.crack-2 img {
+      opacity: .55;
+      filter: brightness(.55) grayscale(.3);
+      transform: rotate(1deg) scale(.94);
+    }
+    .ore-cover.crack-1::before,.ore-cover.crack-2::before {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(30deg,transparent 48%,white 49%,transparent 50%),
+        linear-gradient(145deg,transparent 51%,#222 52%,transparent 53%);
+      pointer-events: none;
+    }
+    .ore-cover.crack-2::before {
+      background:
+        linear-gradient(30deg,transparent 48%,white 49%,transparent 50%),
+        linear-gradient(145deg,transparent 51%,#222 52%,transparent 53%),
+        linear-gradient(90deg,transparent 48%,white 49%,transparent 50%);
+    }
+
+    /* 장소 화면 */
+    .place-board {
+      display: grid;
+      grid-template-columns: repeat(5,minmax(0,1fr));
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .place-target {
+      position: relative;
+      padding: 9px;
+      border: 1px solid rgba(242,226,186,.55);
+      border-radius: 13px;
+      background: rgba(245,238,215,.12);
+    }
+    .place-target.correct { background: rgba(115,153,91,.45); }
+    .place-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .drop-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      margin-top: 8px;
+      padding: 4px;
+      border: 2px solid #111;
+      color: #111;
+      background: #fff;
+      font-weight: 700;
+    }
+    .drop-box.drag-over { outline: 3px solid #d9b36d; }
+    .feedback {
+      position: absolute;
+      z-index: 2;
+      top: 25%;
+      left: 50%;
+      width: calc(100% - 12px);
+      transform: translate(-50%,-50%);
+      padding: 8px 4px;
+      border-radius: 9px;
+      color: #fff;
+      background: rgba(40,70,43,.96);
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .feedback.wrong { background: rgba(123,63,42,.97); }
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 55px;
+      margin: 0 0 26px;
+      padding: 12px;
+      border: 2px dashed rgba(242,226,186,.72);
+      border-radius: 12px;
+    }
+    .word-chip {
+      padding: 8px 15px;
+      border: 1px solid #6e4a2d;
+      border-radius: 8px;
+      color: #2c261e;
+      background: #f7edda;
+      box-shadow: 0 3px #8a6d4f;
+      font-size: 1rem;
+      font-weight: 700;
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* 문법 화면 */
+    .grammar-list {
+      display: grid;
+      gap: 11px;
+      margin: 24px 0;
+    }
+    .grammar-row {
+      display: grid;
+      grid-template-columns: minmax(90px,1fr) 60px minmax(100px,1fr) minmax(160px,1.5fr);
+      align-items: center;
+      gap: 10px;
+      padding: 11px;
+      border: 1px solid rgba(242,226,186,.65);
+      border-radius: 14px;
+      background: rgba(245,238,215,.13);
+    }
+    .grammar-image {
+      display: block;
+      width: min(100%,140px);
+      aspect-ratio: 1;
+      margin: auto;
+      object-fit: contain;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+    }
+    .place-grammar-image { width: min(100%,112px); }
+    .grammar-label,.example-label {
+      margin: 7px 0 0;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .particle {
+      color: #f1d5a4;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .example-label { font-size: 1.05rem; }
+
+    /* 확인 퀴즈 */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 18px;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .quiz-card {
+      padding: 14px;
+      border: 1px solid rgba(242,226,186,.7);
+      border-radius: 15px;
+      background: rgba(245,238,215,.15);
+    }
+    .quiz-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      border-radius: 10px;
+      background: rgba(255,255,255,.08);
+    }
+    .quiz-input {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 12px;
+      border: 2px solid #5e3c25;
+      border-radius: 8px;
+      color: #24241d;
+      background: #fffdf4;
+      font-size: 1rem;
+    }
+    .quiz-feedback {
+      min-height: 1.6em;
+      margin: 10px 0 0;
+      color: #fff3cf;
+      font-weight: 700;
+    }
+    .quiz-feedback.incorrect { color: #ffd1b8; }
+
+    @media (max-width:760px) {
+      .screen { background-attachment: scroll; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .place-board { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .grammar-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .particle { min-height: 36px; display: grid; place-items: center; }
+      .example-cell { grid-column: 1 / -1; }
+      .quiz-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width:480px) {
+      .screen { padding: 16px 9px; }
+      .main-button,.back-button { width: 100%; }
+      .action-grid { gap: 8px; }
+      .action-card { padding: 5px; }
+      .ore-count { bottom: 4px; padding: 3px 6px; font-size: .75rem; }
+      .place-board { gap: 8px; }
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <section class="screen" id="start-screen">
+    <div class="panel">
+      <p class="app-name">네모 세상 한국어 게임</p>
+      <h1>나는 집에서<br>유튜브를 볼거야</h1>
+      <div class="decoration"></div>
+      <p class="goal"><strong>학습 목표</strong>어디에서 무엇을 하는지 설명할 수 있어요.</p>
+      <button class="main-button" id="start-button" type="button">학습시작</button>
+      <p class="source">출처: 『서강대 한국어 교재 3강, 영화관에서 영화를 봐요.』, 서강대학교</p>
+    </div>
+  </section>
+
+  <section class="screen" id="menu-screen" hidden>
+    <div class="panel">
+      <p class="app-name">네모 세상 한국어 게임</p>
+      <h2>학습 메뉴</h2>
+      <p class="subtitle">원하는 학습 내용을 선택해 보세요.</p>
+      <div class="menu-grid">
+        <article class="menu-item">
+          <h3>행동</h3><p>무엇을 하는지 공부해요.</p>
+          <button class="learn-button" id="action-learn" type="button">학습하기</button>
+        </article>
+        <article class="menu-item">
+          <h3>장소</h3><p>어디인지를 공부해요.</p>
+          <button class="learn-button" id="place-learn" type="button">알아보기</button>
+        </article>
+        <article class="menu-item">
+          <h3>문법</h3><p>'-에서'는 어떻게 쓰이는지 배워요.</p>
+          <button class="learn-button" id="grammar-learn" type="button">배워보기</button>
+        </article>
+        <article class="menu-item">
+          <h3>확인 퀴즈</h3><p>배운 내용을 확인해요.</p>
+          <button class="learn-button" id="quiz-learn" type="button">확인하기</button>
+        </article>
+      </div>
+      <button class="back-button" id="home-button" type="button">처음 화면으로 돌아가기</button>
+    </div>
+  </section>
+
+  <section class="screen" id="action-screen" hidden>
+    <div class="panel">
+      <p class="app-name">네모 세상 한국어 게임</p>
+      <h2>행동</h2>
+      <p class="subtitle">광석 사진을 세 번 클릭해 깨뜨리면 행동 사진이 보여요.</p>
+      <div class="action-grid" id="action-grid"></div>
+      <button class="back-button" id="action-back" type="button">학습 메뉴로 돌아가기</button>
+    </div>
+  </section>
+
+  <section class="screen" id="place-screen" hidden>
+    <div class="panel">
+      <p class="app-name">네모 세상 한국어 게임</p>
+      <h2>장소 단어들 맞게 나열하기</h2>
+      <p class="subtitle">그림을 눌러 영어 발음을 듣고, 장소 단어를 사진 아래 상자에 끌어다 놓으세요.</p>
+      <div class="place-board" id="place-board"></div>
+      <div class="word-bank" id="word-bank"></div>
+      <button class="back-button" id="place-back" type="button">학습 메뉴로 돌아가기</button>
+    </div>
+  </section>
+
+  <section class="screen" id="grammar-screen" hidden>
+    <div class="panel">
+      <p class="app-name">네모 세상 한국어 게임</p>
+      <h2>문법: -에서</h2>
+      <p class="subtitle">장소 뒤에 '-에서'를 붙여 행동이 이루어지는 장소를 말해요.</p>
+      <div class="grammar-list" id="grammar-list"></div>
+      <button class="back-button" id="grammar-back" type="button">학습 메뉴로 돌아가기</button>
+    </div>
+  </section>
+
+  <section class="screen" id="quiz-screen" hidden>
+    <div class="panel">
+      <p class="app-name">네모 세상 한국어 게임</p>
+      <h2>확인 퀴즈</h2>
+      <p class="subtitle">어느 장소에서 어떤 행동을 하는지 한국어로 정답을 적어봐요.</p>
+      <div class="quiz-grid" id="quiz-grid"></div>
+      <button class="back-button" id="quiz-back" type="button">학습 메뉴로 돌아가기</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const screenIds = [
+    "start-screen","menu-screen","action-screen",
+    "place-screen","grammar-screen","quiz-screen"
+  ];
+
+  const actionFiles = [
+    "가다.png","공부하다.png","물을 마시다.png","비자를 받다.png",
+    "세수하다.png","수영하다.png","숙제하다.png","아침 식사하다.png",
+    "여행을 하다.png","영어를 가르치다.png","영화를 보다.png","운동하다.png",
+    "음악을 듣다.png","이야기하다.png","일하다.png","저녁 식사하다.png",
+    "전화하다.png","점심 식사하다.png","책을 빌리다.png","책을 읽다.png",
+    "춤을 추다.png","친구를 만나다.png","컴퓨터를 하다.png","테니스를 치다.png"
+  ];
+
+  const oreFiles = ["석탄.png","철.png","금.png","다이아.png"];
+
+  const places = [
+    {word:"집",image:"마크 집.png",pronunciation:"house"},
+    {word:"카페",image:"마크 카페.png",pronunciation:"cafe"},
+    {word:"학교",image:"마크 학교.png",pronunciation:"school"},
+    {word:"영화관",image:"마크 영화관.png",pronunciation:"cinema"},
+    {word:"도서관",image:"마크 도서관.png",pronunciation:"library"}
+  ];
+
+  const grammarItems = [
+    {place:"마크 집.png",placeText:"집",verb:"가다.png",verbText:"가다",example:"집에.png",sentence:"집에서 가요."},
+    {place:"마크 카페.png",placeText:"카페",verb:"친구를 만나다.png",verbText:"친구를 만나다",example:"친구를.png",sentence:"카페에서 친구를 만나요."},
+    {place:"마크 학교.png",placeText:"학교",verb:"공부하다.png",verbText:"공부하다",example:"공부.png",sentence:"학교에서 공부를 해요."},
+    {place:"마크 영화관.png",placeText:"영화관",verb:"영화를 보다.png",verbText:"영화를 보다",example:"영화.png",sentence:"영화관에서 영화를 봐요."},
+    {place:"마크 도서관.png",placeText:"도서관",verb:"책을 빌리다.png",verbText:"책을 빌리다",example:"책을.png",sentence:"도서관에서 책을 빌려요."}
+  ];
+
+  const quizItems = [
+    {
+      image:"도서관에서_책을_읽다_마인크래프트.png",
+      answers:[
+        "도서관에서 책을 읽다","도서관에서 책을 읽어요",
+        "도서관에서 책 읽다","도서관에서 책 읽어요"
+      ]
+    },
+    {
+      image:"영화관에서_물을_마시다_마인크래프트.png",
+      answers:[
+        "영화관에서 물을 마시다","영화관에서 물을 마셔요",
+        "영화관에서 물 마시다","영화관에서 물 마셔요"
+      ]
+    },
+    {
+      image:"집에서_공부하기_마인크래프트.png",
+      answers:[
+        "집에서 공부하다","집에서 공부를 해요",
+        "집에서 공부해요","집에서 공부를 하다"
+      ]
+    },
+    {
+      image:"카페에서_전화하기_마인크래프트.png",
+      answers:[
+        "카페에서 전화하다","카페에서 전화해요",
+        "카페에서 전화를 해요","카페에서 전화를 하다"
+      ]
+    },
+    {
+      image:"학교에서_이야기하기_마인크래프트.png",
+      answers:[
+        "학교에서 이야기하다","학교에서 이야기해요",
+        "학교에서 이야기를 해요","학교에서 이야기를 하다"
+      ]
+    }
+  ];
+
+  function showScreen(id) {
+    screenIds.forEach(function(screenId) {
+      document.getElementById(screenId).hidden = true;
+    });
+    document.getElementById(id).hidden = false;
+    window.scrollTo(0,0);
+  }
+
+  function speak(text, language) {
+    if (!("speechSynthesis" in window)) {
+      alert("이 브라우저에서는 음성 읽기를 사용할 수 없어요.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language;
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function buildActionCards() {
+    const grid = document.getElementById("action-grid");
+    grid.innerHTML = "";
+
+    actionFiles.forEach(function(file,index) {
+      const title = file.replace(/\.png$/i,"");
+      const card = document.createElement("article");
+      card.className = "action-card";
+
+      const frame = document.createElement("div");
+      frame.className = "action-frame";
+
+      const photoButton = document.createElement("button");
+      photoButton.className = "action-image-button";
+      photoButton.type = "button";
+      photoButton.setAttribute("aria-label",title+" 사진 읽기");
+
+      const photo = document.createElement("img");
+      photo.className = "action-image";
+      photo.src = "서강대 교재 이미지 마인크래프트화/"+file;
+      photo.alt = title;
+      photo.loading = "lazy";
+      photoButton.appendChild(photo);
+      photoButton.addEventListener("click",function(){ speak(title,"ko-KR"); });
+      frame.appendChild(photoButton);
+
+      let clicks = 0;
+      const cover = document.createElement("button");
+      cover.className = "ore-cover";
+      cover.type = "button";
+      cover.setAttribute("aria-label",oreFiles[index%4]+" 덮개를 세 번 클릭해 깨뜨리기");
+
+      const ore = document.createElement("img");
+      ore.src = "마인크래프트 광석 이미지/"+oreFiles[index%4];
+      ore.alt = "";
+      const count = document.createElement("span");
+      count.className = "ore-count";
+      count.textContent = "0 / 3";
+      cover.append(ore,count);
+
+      cover.addEventListener("click",function() {
+        clicks++;
+        if (clicks < 3) {
+          cover.classList.add("crack-"+clicks);
+          count.textContent = clicks+" / 3";
+        } else {
+          cover.remove();
+        }
+      });
+
+      frame.appendChild(cover);
+      const label = document.createElement("p");
+      label.className = "action-label";
+      label.textContent = title;
+      card.append(frame,label);
+      grid.appendChild(card);
+    });
+  }
+
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let i=copy.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [copy[i],copy[j]] = [copy[j],copy[i]];
+    }
+    return copy;
+  }
+
+  function buildPlaceActivity() {
+    const board = document.getElementById("place-board");
+    const bank = document.getElementById("word-bank");
+    board.innerHTML = "";
+    bank.innerHTML = "";
+
+    places.forEach(function(item) {
+      const target = document.createElement("div");
+      target.className = "place-target";
+      target.dataset.answer = item.word;
+
+      const image = document.createElement("img");
+      image.className = "place-image";
+      image.src = "마크 장소/"+item.image;
+      image.alt = item.word+" 사진";
+      image.tabIndex = 0;
+      image.setAttribute("role","button");
+      image.setAttribute("aria-label",item.word+" 사진, 영어 발음 듣기");
+      image.addEventListener("click",function(){ speak(item.pronunciation,"en-US"); });
+      image.addEventListener("keydown",function(event) {
+        if (event.key==="Enter" || event.key===" ") {
+          event.preventDefault();
+          speak(item.pronunciation,"en-US");
+        }
+      });
+
+      const box = document.createElement("div");
+      box.className = "drop-box";
+      box.dataset.answer = item.word;
+      box.setAttribute("aria-label",item.word+" 단어를 놓는 상자");
+      box.addEventListener("dragover",function(event) {
+        event.preventDefault();
+        box.classList.add("drag-over");
+      });
+      box.addEventListener("dragleave",function() {
+        box.classList.remove("drag-over");
+      });
+      box.addEventListener("drop",function(event) {
+        event.preventDefault();
+        box.classList.remove("drag-over");
+        placeWord(target,box,event.dataTransfer.getData("text/plain"));
+      });
+
+      target.append(image,box);
+      board.appendChild(target);
+    });
+
+    shuffle(places).forEach(function(item) {
+      const chip = document.createElement("button");
+      chip.className = "word-chip";
+      chip.type = "button";
+      chip.textContent = item.word;
+      chip.dataset.word = item.word;
+      chip.draggable = true;
+      chip.addEventListener("dragstart",function(event) {
+        event.dataTransfer.setData("text/plain",item.word);
+      });
+      bank.appendChild(chip);
+    });
+  }
+
+  function placeWord(target,box,word) {
+    const chip = Array.from(document.querySelectorAll(".word-chip"))
+      .find(function(item){ return item.dataset.word===word; });
+    if (!target || !chip || chip.classList.contains("placed")) return;
+
+    const oldFeedback = target.querySelector(".feedback");
+    if (oldFeedback) oldFeedback.remove();
+
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+
+    if (word===target.dataset.answer) {
+      feedback.textContent = "정답입니다!";
+      target.classList.add("correct");
+      chip.classList.add("placed");
+      chip.draggable = false;
+      box.appendChild(chip);
+    } else {
+      feedback.textContent = "틀렸습니다...";
+      feedback.classList.add("wrong");
+    }
+    target.appendChild(feedback);
+  }
+
+  function buildGrammar() {
+    const list = document.getElementById("grammar-list");
+    list.innerHTML = "";
+
+    grammarItems.forEach(function(item) {
+      const row = document.createElement("div");
+      row.className = "grammar-row";
+
+      const placeCell = document.createElement("div");
+      placeCell.innerHTML =
+        '<img class="grammar-image place-grammar-image" src="마크 장소/'+item.place+
+        '" alt="'+item.placeText+'"><p class="grammar-label">'+item.placeText+'</p>';
+
+      const particle = document.createElement("div");
+      particle.className = "particle";
+      particle.textContent = "에서";
+
+      const verbCell = document.createElement("div");
+      verbCell.innerHTML =
+        '<img class="grammar-image" src="서강대 교재 이미지 마인크래프트화/'+item.verb+
+        '" alt="'+item.verbText+'"><p class="grammar-label">'+item.verbText+'</p>';
+
+      const exampleCell = document.createElement("div");
+      exampleCell.className = "example-cell";
+      exampleCell.innerHTML =
+        '<img class="grammar-image" src="학습 사진/'+item.example+
+        '" alt="'+item.example.replace(/\.png$/i,"")+'"><p class="example-label">'+item.sentence+'</p>';
+
+      row.append(placeCell,particle,verbCell,exampleCell);
+      list.appendChild(row);
+    });
+  }
+
+  function normalizeAnswer(text) {
+    return text.trim()
+      .replace(/[.。"'""'']/g,"")
+      .replace(/\s+/g," ");
+  }
+
+  function buildQuiz() {
+    const grid = document.getElementById("quiz-grid");
+    grid.innerHTML = "";
+
+    quizItems.forEach(function(item,index) {
+      const card = document.createElement("article");
+      card.className = "quiz-card";
+
+      const image = document.createElement("img");
+      image.className = "quiz-image";
+      image.src = "확인 퀴즈 이미지/"+item.image;
+      image.alt = "확인 퀴즈 그림 "+(index+1);
+      image.loading = "lazy";
+
+      const input = document.createElement("input");
+      input.className = "quiz-input";
+      input.type = "text";
+      input.placeholder = "한국어 문장을 입력하세요";
+      input.setAttribute("aria-label","퀴즈 "+(index+1)+" 답 입력");
+
+      const button = document.createElement("button");
+      button.className = "check-button";
+      button.type = "button";
+      button.textContent = "정답 확인";
+
+      const feedback = document.createElement("p");
+      feedback.className = "quiz-feedback";
+      feedback.setAttribute("aria-live","polite");
+
+      function checkAnswer() {
+        const answer = normalizeAnswer(input.value);
+        const isCorrect = item.answers.some(function(candidate) {
+          return normalizeAnswer(candidate)===answer;
+        });
+        feedback.classList.remove("incorrect");
+        if (isCorrect) {
+          feedback.textContent = "정답입니다!";
+        } else {
+          feedback.textContent = "틀렸습니다...";
+          feedback.classList.add("incorrect");
+        }
+      }
+
+      button.addEventListener("click",checkAnswer);
+      input.addEventListener("keydown",function(event) {
+        if (event.key==="Enter") checkAnswer();
+      });
+
+      card.append(image,input,button,feedback);
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById("start-button").addEventListener("click",function() {
+    showScreen("menu-screen");
+  });
+  document.getElementById("home-button").addEventListener("click",function() {
+    showScreen("start-screen");
+  });
+  document.getElementById("action-learn").addEventListener("click",function() {
+    buildActionCards();
+    showScreen("action-screen");
+  });
+  document.getElementById("action-back").addEventListener("click",function() {
+    buildActionCards();
+    showScreen("menu-screen");
+  });
+  document.getElementById("place-learn").addEventListener("click",function() {
+    buildPlaceActivity();
+    showScreen("place-screen");
+  });
+  document.getElementById("place-back").addEventListener("click",function() {
+    buildPlaceActivity();
+    showScreen("menu-screen");
+  });
+  document.getElementById("grammar-learn").addEventListener("click",function() {
+    buildGrammar();
+    showScreen("grammar-screen");
+  });
+  document.getElementById("grammar-back").addEventListener("click",function() {
+    buildGrammar();
+    showScreen("menu-screen");
+  });
+  document.getElementById("quiz-learn").addEventListener("click",function() {
+    buildQuiz();
+    showScreen("quiz-screen");
+  });
+  document.getElementById("quiz-back").addEventListener("click",function() {
+    buildQuiz();
+    showScreen("menu-screen");
+  });
+
+  buildActionCards();
+  buildPlaceActivity();
+  buildGrammar();
+  buildQuiz();
+</script>
+</body>
+</html>

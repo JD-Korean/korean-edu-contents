@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지하철에서 버티기</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: #dce6e9;
+  color: #fff;
+  font-family: system-ui, 'Malgun Gothic', sans-serif;
+}
+
+.app {
+  min-height: 100svh;
+  padding: 20px 16px 30px;
+  background: linear-gradient(#e7eff1, #bdcdd2);
+  overflow: hidden;
+}
+
+header {
+  text-align: center;
+  color: #173e34;
+}
+
+h1 {
+  font-size: clamp(24px, 5vw, 32px);
+  margin: 0 0 8px;
+}
+
+header p {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+/* 전광판 */
+.board {
+  position: relative;
+  z-index: 2;
+  max-width: 740px;
+  margin: auto;
+  padding: 16px;
+  border: 8px solid #8a9da6;
+  border-radius: 16px;
+  background: #142b32;
+  text-align: center;
+  color: #b5ff91;
+  box-shadow: 0 5px 12px #142b3233;
+}
+
+#station-label {
+  margin: 0 0 8px;
+  color: #d4ebdf;
+  font-size: 14px;
+}
+
+#question {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 30px);
+}
+
+.choices {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+  background: #216c49;
+  color: #fff;
+  padding: 13px 18px;
+  min-height: 52px;
+}
+
+button:hover:not(:disabled) {
+  background: #195538;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid #edb748;
+  outline-offset: 4px;
+}
+
+.choice {
+  flex: 1;
+  background: #223e39;
+  border: 2px solid #79ad87;
+  color: #b5ff91;
+  padding: 10px 4px;
+  font-size: clamp(18px, 4vw, 25px);
+}
+
+.choice span {
+  display: block;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.choice.correct {
+  background: #245b36;
+  border-color: #b5ff91;
+}
+
+.choice.wrong {
+  background: #793e36;
+  border-color: #ffbca9;
+}
+
+/* 지하철 내부 */
+.car {
+  position: relative;
+  max-width: 1000px;
+  height: 420px;
+  margin: 16px auto 0;
+  border-top: 12px solid #95aab4;
+  border-bottom: 18px solid #95aab4;
+  background: linear-gradient(
+    90deg,
+    #c4d1d6,
+    #eff4f5 50%,
+    #c4d1d6
+  );
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+}
+
+.window {
+  position: absolute;
+  top: 64px;
+  width: 21%;
+  height: 175px;
+  border: 9px solid #8ca3ae;
+  border-radius: 24px;
+  background: #334e62;
+  overflow: hidden;
+}
+
+.window.left { left: 2%; }
+.window.right { right: 2%; }
+
+.passing {
+  position: absolute;
+  inset: 0 -150px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 85px,
+    #bdd4dd88 85px 100px,
+    transparent 100px 150px
+  );
+}
+
+.seat {
+  position: absolute;
+  bottom: 12px;
+  width: 24%;
+  height: 94px;
+  background: #6c9aab;
+  border-radius: 22px 22px 8px 8px;
+  border-bottom: 22px solid #49788b;
+}
+
+.seat.left { left: 0; }
+.seat.right { right: 0; }
+
+.rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  background: linear-gradient(
+    90deg,
+    #829ba8,
+    #f5fafb,
+    #829ba8
+  );
+}
+
+.rail.left { left: 25%; }
+.rail.right { right: 25%; }
+
+.doorway {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  top: 12px;
+  bottom: 0;
+  background: linear-gradient(
+    #d9e9e5 0 68%,
+    #f4c95d 68% 71%,
+    #a1b1b1 71%
+  );
+  border: 7px solid #829aa5;
+  border-bottom: 0;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+.platform-sign {
+  position: absolute;
+  top: 12px;
+  left: 8%;
+  right: 8%;
+  padding: 7px;
+  background: #216c49;
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 5px;
+}
+
+/* 지하철 문 */
+.door {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    #b0c0c7,
+    #eef3f5,
+    #a6bac3
+  );
+  transition: transform 1.1s ease-in-out;
+  border: 1px solid #839ba6;
+}
+
+.door.left { left: 0; }
+.door.right { right: 0; }
+
+.door:before {
+  content: '';
+  position: absolute;
+  top: 70px;
+  left: 13%;
+  width: 74%;
+  height: 142px;
+  background: linear-gradient(135deg, #334e62, #6c8b99);
+  border: 6px solid #718994;
+  border-radius: 18px;
+}
+
+.door:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 65px;
+  height: 9px;
+  background: #e4b958;
+}
+
+.doors-open .door.left {
+  transform: translateX(-102%);
+}
+
+.doors-open .door.right {
+  transform: translateX(102%);
+}
+
+/* 인물 */
+.person {
+  position: absolute;
+  width: 160px;
+  height: 255px;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+}
+
+.person svg {
+  width: 100%;
+  height: 100%;
+}
+
+.person .shirt {
+  fill: var(--shirt, #397e9b);
+}
+
+.person .hair {
+  fill: var(--hair, #4b3028);
+}
+
+.long-hair {
+  display: none;
+  fill: var(--hair);
+}
+
+.female .long-hair {
+  display: block;
+}
+
+/* 이름과 대사 */
+.dialogue {
+  position: relative;
+  z-index: 4;
+  max-width: 650px;
+  margin: 14px auto;
+  padding: 18px 22px;
+  background: #fff;
+  color: #173e34;
+  border: 2px solid #a0bcb0;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #173e3415;
+}
+
+.dialogue:before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-left: 2px solid #a0bcb0;
+  border-top: 2px solid #a0bcb0;
+  transform: rotate(45deg);
+}
+
+#speaker {
+  position: relative;
+  display: inline-block;
+  background: #216c49;
+  color: white;
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+#speech {
+  margin: 0;
+  font-size: clamp(18px, 4vw, 23px);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.controls {
+  max-width: 650px;
+  margin: 16px auto 0;
+  text-align: center;
+}
+
+#message {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #173e34;
+  color: white;
+  line-height: 1.7;
+  margin: 0 0 14px;
+}
+
+.controls button {
+  min-width: 200px;
+}
+
+/* 이동과 하차 */
+.moving .car {
+  animation: sway .3s linear infinite;
+}
+
+.moving .passing {
+  animation: passing .4s linear infinite;
+}
+
+.exiting .car {
+  animation: exit 1.6s ease-in forwards;
+  transform-origin: 50% 65%;
+}
+
+.moving .window {
+  background: #233746;
+}
+
+#platform-screen {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+  background: linear-gradient(
+    #d9e9e5 0 60%,
+    #f4c95d 60% 63%,
+    #a1b1b1 63%
+  );
+  color: #173e34;
+}
+
+.result-card {
+  max-width: 480px;
+  width: 100%;
+  background: #fffffff2;
+  padding: 28px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.result-card p {
+  line-height: 1.8;
+}
+
+.result-card h2 {
+  font-size: 27px;
+}
+
+.result-card button {
+  width: 100%;
+}
+
+/* 마지막 문제 정답 시 폭죽 */
+#fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 8px var(--color);
+  animation: burst 1.8s ease-out forwards;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+
+@keyframes burst {
+  0% {
+    transform: translate(0, 0) scale(.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(.2);
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  0%, 100% { transform: translate(0); }
+  50% { transform: translate(2px, 1px); }
+}
+
+@keyframes passing {
+  to { transform: translateX(-150px); }
+}
+
+@keyframes exit {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 16px 10px 24px;
+  }
+
+  .board {
+    padding: 12px 10px;
+    border-width: 6px;
+  }
+
+  .car {
+    height: 365px;
+  }
+
+  .doorway {
+    left: 20%;
+    right: 20%;
+  }
+
+  .rail.left { left: 17%; }
+  .rail.right { right: 17%; }
+
+  .window {
+    width: 14%;
+    height: 140px;
+  }
+
+  .seat {
+    width: 17%;
+  }
+
+  .person {
+    width: 145px;
+    height: 235px;
+  }
+
+  .platform-sign {
+    font-size: 12px;
+  }
+
+  .dialogue {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door {
+    transition: none;
+  }
+
+  .moving .car,
+  .moving .passing,
+  .exiting .car,
+  .spark {
+    animation: none;
+  }
+
+  #fireworks:after {
+    content: '🎉 축하합니다! 🎉';
+    display: block;
+    margin: 22vh auto 0;
+    width: fit-content;
+    padding: 16px;
+    background: #173e34;
+    color: white;
+    border-radius: 16px;
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+<main id="app" class="app">
+  <header>
+    <h1>지하철에서 버티기</h1>
+    <p>인물의 말을 읽고, 가야 할 곳을 골라 주세요.</p>
+  </header>
+
+  <section class="board" aria-label="지하철 안내 전광판">
+    <p id="station-label">이번 역</p>
+    <h2 id="question">목포대학교 →</h2>
+
+    <div
+      id="choices"
+      class="choices"
+      role="group"
+      aria-label="가야 할 곳 선택"
+      hidden
+    >
+      <button class="choice" type="button" data-index="0">
+        <span>1</span>학교
+      </button>
+      <button class="choice" type="button" data-index="1">
+        <span>2</span>병원
+      </button>
+      <button class="choice" type="button" data-index="2">
+        <span>3</span>시장
+      </button>
+    </div>
+  </section>
+
+  <section
+    id="car"
+    class="car"
+    aria-label="지하철 출입문과 승강장"
+  >
+    <div class="window left" aria-hidden="true">
+      <div class="passing"></div>
+    </div>
+
+    <div class="window right" aria-hidden="true">
+      <div class="passing"></div>
+    </div>
+
+    <div class="seat left" aria-hidden="true"></div>
+    <div class="seat right" aria-hidden="true"></div>
+    <div class="rail left" aria-hidden="true"></div>
+    <div class="rail right" aria-hidden="true"></div>
+
+    <div class="doorway">
+      <div id="platform-sign" class="platform-sign">
+        승강장 · 내리는 곳
+      </div>
+
+      <div
+        id="person"
+        class="person"
+        role="img"
+        aria-label="승강장에 서 있는 인물"
+        hidden
+      >
+        <svg
+          viewBox="0 0 160 255"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- 여성 인물일 때만 표시하는 긴 머리 -->
+          <path
+            class="long-hair"
+            d="M42 62Q34 5 80 5Q126 5 118 65L130 127Q103 143 80 126Q57 143 30 127Z"
+          />
+
+          <ellipse
+            cx="80" cy="249" rx="56" ry="6"
+            fill="#48606133"
+          />
+
+          <path
+            d="M52 177L49 244H71L80 190L89 244H111L108 177"
+            fill="#344b61"
+          />
+
+          <path
+            d="M46 243H73V253H42Q39 247 46 243M87 243H114Q121 247 118 253H87Z"
+            fill="#263947"
+          />
+
+          <path
+            class="shirt"
+            d="M52 100Q80 88 108 100L119 181H41Z"
+          />
+
+          <path
+            d="M52 105Q34 110 29 153L25 185Q29 196 38 187L48 143M108 105Q126 110 131 153L135 185Q131 196 122 187L112 143"
+            fill="#e7b28f"
+          />
+
+          <path
+            class="shirt"
+            d="M52 102Q37 101 32 132L47 138ZM108 102Q123 101 128 132L113 138Z"
+          />
+
+          <path
+            d="M68 83V103Q80 116 92 103V83"
+            fill="#dca17c"
+          />
+
+          <ellipse
+            cx="80" cy="58" rx="35" ry="39"
+            fill="#efbd98"
+          />
+
+          <ellipse
+            cx="45" cy="63" rx="6" ry="10"
+            fill="#efbd98"
+          />
+
+          <ellipse
+            cx="115" cy="63" rx="6" ry="10"
+            fill="#efbd98"
+          />
+
+          <path
+            class="hair"
+            d="M45 58Q37 13 76 10Q121 5 116 57L105 40Q77 45 62 30L48 59Z"
+          />
+
+          <path
+            d="M61 52H71M90 52H100"
+            stroke="#563d33"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+
+          <circle cx="66" cy="61" r="3" fill="#29353a"/>
+          <circle cx="95" cy="61" r="3" fill="#29353a"/>
+
+          <path
+            d="M80 63L77 74H84"
+            stroke="#c38869"
+            fill="none"
+            stroke-width="2"
+          />
+
+          <path
+            d="M69 82Q80 91 92 81"
+            stroke="#a85e51"
+            fill="none"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+
+          <path
+            d="M58 117H102"
+            stroke="#ffffff50"
+            stroke-width="3"
+          />
+        </svg>
+      </div>
+
+      <div class="door left" aria-hidden="true"></div>
+      <div class="door right" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section
+    id="dialogue"
+    class="dialogue"
+    aria-labelledby="speaker"
+    hidden
+  >
+    <h3 id="speaker"></h3>
+    <p id="speech"></p>
+  </section>
+
+  <div class="controls">
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p id="message">
+        학습 시작하기를 누르면 첫 번째 정거장으로 이동합니다.
+      </p>
+    </div>
+
+    <button id="start" type="button">
+      학습 시작하기 →
+    </button>
+
+    <button id="restart" type="button" hidden>
+      처음부터 다시 하기 ↻
+    </button>
+  </div>
+</main>
+
+<section
+  id="platform-screen"
+  aria-labelledby="result-title"
+  hidden
+>
+  <div class="result-card">
+    <p>내리는 곳 · 승강장</p>
+    <h2 id="result-title" tabindex="-1">
+      지하철에서 하차했어요
+    </h2>
+    <p id="feedback"></p>
+    <button id="reboard" type="button">
+      다시 탑승하기 ↻
+    </button>
+  </div>
+</section>
+
+<div id="fireworks" aria-hidden="true" hidden></div>
+
+<script>
+// 인물별 대사, 정답, 선택지, 외모 설정
+// correct: 0은 1번, 1은 2번, 2는 3번 정답입니다.
+const stops = [
+  {
+    name: '톰슨',
+    speech: '집에 사과가 없어서 여기에서 사과를 사요.',
+    correct: 2,
+    shirt: '#397e9b',
+    hair: '#654533'
+  },
+  {
+    name: '토마스',
+    speech: '저는 의사예요 여기에서 일해요.',
+    correct: 1,
+    shirt: '#f3f4ee',
+    hair: '#302a29'
+  },
+  {
+    name: '칼슨',
+    speech: '저는 학생이에요 여기에서 한국어를 배워요.',
+    correct: 0,
+    shirt: '#b77946',
+    hair: '#593b2e'
+  },
+  {
+    name: '제시카',
+    speech: '저는 동물을 보러 가야합니다.',
+    correct: 0,
+    options: ['동물원', '대학교', '음식점'],
+    female: true,
+    shirt: '#9b6399',
+    hair: '#654533'
+  },
+  {
+    name: '미쉘',
+    speech: '저는 사랑니를 빼러 가야합니다',
+    correct: 0,
+    options: ['치과', '정형외과', '내과'],
+    female: true,
+    shirt: '#b56578',
+    hair: '#302a29'
+  }
+];
+
+const defaultDestinations = ['학교', '병원', '시장'];
+
+// 이름에 맞는 조사
+function subject(stop) {
+  return stop.name +
+    (['토마스', '제시카'].includes(stop.name) ? '가' : '이');
+}
+
+const $ = id => document.getElementById(id);
+const buttons = Array.from(document.querySelectorAll('.choice'));
+
+const reducedMotion = window.matchMedia(
+  '(prefers-reduced-motion: reduce)'
+).matches;
+
+let index = 0;
+let state = 'start';
+let fireworksTimer;
+
+function announce(text) {
+  $('message').textContent = text;
+}
+
+// 문을 닫고 다음 정거장으로 이동
+function travel() {
+  state = 'moving';
+
+  $('app').hidden = false;
+  $('platform-screen').hidden = true;
+  $('app').classList.remove('exiting');
+  $('car').classList.remove('doors-open');
+
+  $('choices').hidden = true;
+  $('dialogue').hidden = true;
+  $('start').hidden = true;
+  $('restart').hidden = true;
+
+  buttons.forEach(button => {
+    button.disabled = true;
+    button.classList.remove('correct', 'wrong');
+  });
+
+  $('station-label').textContent = '출발합니다';
+  $('question').textContent = '다음 역으로 이동 중…';
+
+  announce('문이 닫힙니다. 다음 정거장으로 이동합니다.');
+
+  setTimeout(() => {
+    $('person').hidden = true;
+    $('app').classList.add('moving');
+
+    setTimeout(
+      arrive,
+      reducedMotion ? 300 : 2600
+    );
+  }, reducedMotion ? 100 : 1100);
+}
+
+// 도착 후 문을 열고 인물 표시
+function arrive() {
+  $('app').classList.remove('moving');
+
+  if (index >= stops.length) {
+    state = 'complete';
+    $('station-label').textContent =
+      '다음 정거장에 도착했습니다';
+    $('question').textContent = '다섯 정거장 모두 통과!';
+
+    announce(
+      '축하합니다! 다섯 인물이 가야 할 곳을 모두 맞혔어요.'
+    );
+
+    $('restart').hidden = false;
+    $('restart').focus({ preventScroll: true });
+    return;
+  }
+
+  state = 'opening';
+
+  const stop = stops[index];
+  const destinations = stop.options || defaultDestinations;
+
+  $('station-label').textContent =
+    `${index + 1}번째 정거장 · 문이 열립니다`;
+
+  $('question').textContent =
+    `${subject(stop)} 가야 할 곳은?`;
+
+  $('platform-sign').textContent =
+    `${index + 1}번째 정거장 · ${stop.name}`;
+
+  $('person').style.setProperty('--shirt', stop.shirt);
+  $('person').style.setProperty('--hair', stop.hair);
+
+  $('person').setAttribute(
+    'aria-label',
+    `열린 지하철 문 앞 승강장에 서 있는 ` +
+    `${stop.female ? '여성' : '남성'} ${stop.name}`
+  );
+
+  $('person').classList.toggle(
+    'female',
+    Boolean(stop.female)
+  );
+
+  // 정거장마다 선택지 교체
+  buttons.forEach((button, i) => {
+    button.replaceChildren();
+
+    const number = document.createElement('span');
+    number.textContent = String(i + 1);
+
+    button.append(
+      number,
+      document.createTextNode(destinations[i])
+    );
+
+    button.setAttribute(
+      'aria-label',
+      `${i + 1}번 ${destinations[i]}`
+    );
+  });
+
+  $('person').hidden = false;
+  $('car').classList.add('doors-open');
+
+  announce(`문이 열립니다. ${subject(stop)} 서 있어요.`);
+
+  setTimeout(() => {
+    state = 'question';
+
+    $('speaker').textContent = stop.name;
+    $('speech').textContent = stop.speech;
+
+    $('dialogue').hidden = false;
+    $('choices').hidden = false;
+
+    buttons.forEach(button => {
+      button.disabled = false;
+    });
+
+    $('station-label').textContent =
+      `${index + 1}번째 정거장 · 말을 읽고 골라 주세요`;
+
+    announce(
+      `${stop.name}: ${stop.speech} ` +
+      '전광판에서 가야 할 곳을 골라 주세요.'
+    );
+
+    buttons[0].focus({ preventScroll: true });
+  }, reducedMotion ? 100 : 1150);
+}
+
+// 정답 또는 오답 처리
+function choose(selected) {
+  if (state !== 'question') {
+    return;
+  }
+
+  const stop = stops[index];
+  const destinations = stop.options || defaultDestinations;
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  if (selected === stop.correct) {
+    state = 'correct';
+    buttons[selected].classList.add('correct');
+
+    announce(
+      `정답입니다! ${subject(stop)} 가야 할 곳은 ` +
+      `${destinations[stop.correct]}입니다. ` +
+      '다음 정거장으로 이동합니다.'
+    );
+
+    index += 1;
+
+    if (index === stops.length) {
+      // 마지막 문제 정답: 바로 폭죽과 완료 안내
+      state = 'complete';
+
+      $('station-label').textContent =
+        '축하합니다! 마지막 문제 정답!';
+
+      $('question').textContent =
+        '다섯 정거장 모두 통과!';
+
+      announce(
+        '정답은 치과입니다! 다섯 문제를 모두 맞혔어요. 축하합니다!'
+      );
+
+      $('restart').hidden = false;
+      fireworks();
+      $('restart').focus({ preventScroll: true });
+    } else {
+      setTimeout(
+        travel,
+        reducedMotion ? 300 : 1600
+      );
+    }
+  } else {
+    state = 'exiting';
+    buttons[selected].classList.add('wrong');
+
+    $('station-label').textContent =
+      '오답입니다 · 이번 정거장에서 하차합니다';
+
+    announce(
+      `아쉬워요. 정답은 ${destinations[stop.correct]}입니다. ` +
+      '열린 문으로 하차합니다.'
+    );
+
+    $('feedback').textContent =
+      `${stop.name}의 말: "${stop.speech}" ` +
+      `선택한 답은 ${destinations[selected]}, ` +
+      `정답은 ${destinations[stop.correct]}입니다. ` +
+      '다시 탑승하면 톰슨이 있는 첫 번째 정거장부터 시작합니다.';
+
+    setTimeout(() => {
+      $('dialogue').hidden = true;
+      $('app').classList.add('exiting');
+
+      setTimeout(() => {
+        state = 'platform';
+
+        $('app').hidden = true;
+        $('platform-screen').hidden = false;
+
+        $('result-title').focus({
+          preventScroll: true
+        });
+      }, reducedMotion ? 100 : 1600);
+    }, reducedMotion ? 300 : 1400);
+  }
+}
+
+// 폭죽 효과: 외부 라이브러리 없이 작은 빛을 퍼뜨립니다.
+function fireworks() {
+  const layer = $('fireworks');
+
+  clearTimeout(fireworksTimer);
+  layer.replaceChildren();
+  layer.hidden = false;
+
+  const colors = [
+    '#ffcf54',
+    '#ff7b98',
+    '#72e6cb',
+    '#8eb8ff',
+    '#df9cff'
+  ];
+
+  if (!reducedMotion) {
+    for (let burst = 0; burst < 7; burst++) {
+      for (let ray = 0; ray < 24; ray++) {
+        const spark = document.createElement('i');
+        spark.className = 'spark';
+
+        const angle = ray * Math.PI / 12;
+        const distance = 65 + Math.random() * 95;
+
+        spark.style.left =
+          (15 + (burst % 4) * 23) + '%';
+
+        spark.style.top =
+          (22 + (burst % 3) * 17) + '%';
+
+        spark.style.setProperty(
+          '--dx',
+          Math.cos(angle) * distance + 'px'
+        );
+
+        spark.style.setProperty(
+          '--dy',
+          Math.sin(angle) * distance + 45 + 'px'
+        );
+
+        spark.style.setProperty(
+          '--delay',
+          burst * .42 + 's'
+        );
+
+        spark.style.setProperty(
+          '--color',
+          colors[ray % colors.length]
+        );
+
+        layer.append(spark);
+      }
+    }
+  }
+
+  fireworksTimer = setTimeout(() => {
+    layer.hidden = true;
+    layer.replaceChildren();
+  }, 5000);
+}
+
+// 완료 또는 하차 후 처음부터 다시 시작
+function restart() {
+  if (state !== 'platform' && state !== 'complete') {
+    return;
+  }
+
+  clearTimeout(fireworksTimer);
+  $('fireworks').hidden = true;
+  $('fireworks').replaceChildren();
+
+  index = 0;
+  travel();
+}
+
+$('start').addEventListener('click', () => {
+  if (state === 'start') {
+    travel();
+  }
+});
+
+$('restart').addEventListener('click', restart);
+$('reboard').addEventListener('click', restart);
+
+buttons.forEach((button, i) => {
+  button.addEventListener('click', () => choose(i));
+});
+
+// 키보드 숫자 1, 2, 3으로도 선택할 수 있습니다.
+document.addEventListener('keydown', event => {
+  if (
+    state !== 'question' ||
+    event.repeat ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey
+  ) {
+    return;
+  }
+
+  if (['1', '2', '3'].includes(event.key)) {
+    event.preventDefault();
+    choose(Number(event.key) - 1);
+  }
+});
+</script>
+</body>
+</html>
